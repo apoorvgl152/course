@@ -1,7 +1,7 @@
 {
-  "Comment": "Daily load of one source into Snowflake. Triggered by EventBridge with SOURCE_NAME, glueJobName, validationJobName and rootTask (DATABASE.SCHEMA.TASK). The run checks the request, runs the Glue extraction job, then runs the validation Glue job once for every successful S3 JOB_LOG row that extraction wrote. Only after those checks pass does it start the Snowflake root task and wait up to 30 minutes for the task chain to finish. Success is declared only after a final check finds no failed data item for the source. Any failure sends one email and ends the run with a result name that says which part failed. Environment values (Snowflake connection, endpoint, warehouse, emergency contact) are deployment placeholders filled in at deploy time. The whole run is capped at three hours. The validation Glue job must already have SNOWFLAKE_CONNECTION as a default argument. This state machine passes JOB_ID_PARAM and JOB_LOG_ID_PARAM.",
+  "Comment": "Daily load of one source into Snowflake. Triggered by EventBridge with SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask (DATABASE.SCHEMA.TASK). The run checks the request, checks that the source files are fresh, runs the Glue ingestion job, then runs the Glue validation job once for every ingestion job of this run. It starts the Snowflake root task only when every validation passed, and waits up to 30 minutes for the task chain to finish. Success is declared only after a final check finds no failed data item for the source. Any failure sends one email and ends the run with a result name that says which part failed. Environment values (Snowflake connection, endpoint, warehouse, emergency contact) are deployment placeholders filled in at deploy time. The whole run is capped at four hours. SNOWFLAKE_CONNECTION is a default argument on the Glue jobs. This state machine passes SOURCE_NAME to file freshness and ingestion, and JOB_ID_PARAM plus JOB_LOG_ID_PARAM to validation.",
   "StartAt": "InitializeConstants",
-  "TimeoutSeconds": 10800,
+  "TimeoutSeconds": 14400,
   "States": {
     "InitializeConstants": {
       "Type": "Pass",
@@ -33,7 +33,7 @@
     },
     "ValidateExecutionInput": {
       "Type": "Choice",
-      "Comment": "Checks the request before any work starts. It must contain SOURCE_NAME, glueJobName, validationJobName and rootTask as non-empty text. rootTask must be DATABASE.SCHEMA.TASK: exactly three non-empty parts with no spaces, semicolons or quote marks. SOURCE_NAME must not contain a single quote or a backslash. These rules stop a bad value from breaking, or being smuggled into, a Snowflake query. The backslash rule is checked in the next step.",
+      "Comment": "Checks the request before any work starts. It must contain SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask as non-empty text. rootTask must be DATABASE.SCHEMA.TASK: exactly three non-empty parts with no spaces, semicolons or quote marks. SOURCE_NAME must not contain a single quote or a backslash. These rules stop a bad value from breaking, or being smuggled into, a Snowflake query. The backslash rule is checked in the next step.",
       "Choices": [
         {
           "Or": [
@@ -46,11 +46,15 @@
               "IsPresent": false
             },
             {
+              "Variable": "$.fileFreshnessGlueJobName",
+              "IsPresent": false
+            },
+            {
               "Variable": "$.rootTask",
               "IsPresent": false
             },
             {
-              "Variable": "$.validationJobName",
+              "Variable": "$.validationGlueJobName",
               "IsPresent": false
             }
           ],
@@ -72,13 +76,19 @@
             },
             {
               "Not": {
+                "Variable": "$.fileFreshnessGlueJobName",
+                "IsString": true
+              }
+            },
+            {
+              "Not": {
                 "Variable": "$.rootTask",
                 "IsString": true
               }
             },
             {
               "Not": {
-                "Variable": "$.validationJobName",
+                "Variable": "$.validationGlueJobName",
                 "IsString": true
               }
             }
@@ -93,6 +103,10 @@
             },
             {
               "Variable": "$.glueJobName",
+              "StringEquals": ""
+            },
+            {
+              "Variable": "$.fileFreshnessGlueJobName",
               "StringEquals": ""
             },
             {
@@ -142,7 +156,7 @@
               "StringMatches": "*..*"
             },
             {
-              "Variable": "$.validationJobName",
+              "Variable": "$.validationGlueJobName",
               "StringEquals": ""
             }
           ],
@@ -174,7 +188,7 @@
         "runId": "N/A",
         "startedAt.$": "$$.Execution.StartTime",
         "completedAt.$": "$$.State.EnteredTime",
-        "errorMessage.$": "States.Format('Invalid execution input. Required: SOURCE_NAME, glueJobName, validationJobName and rootTask as non-empty strings. SOURCE_NAME and rootTask must not contain a single quote or a backslash, and rootTask must be DB.SCHEMA.TASK (exactly three non-empty dot-separated parts, no spaces, semicolons or double quotes). Neither Glue nor Snowflake was invoked. Input received: {}', States.JsonToString($$.Execution.Input))",
+        "errorMessage.$": "States.Format('Invalid execution input. Required: SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask as non-empty strings. SOURCE_NAME and rootTask must not contain a single quote or a backslash, and rootTask must be DB.SCHEMA.TASK (exactly three non-empty dot-separated parts, no spaces, semicolons or double quotes). Neither Glue nor Snowflake was invoked. Input received: {}', States.JsonToString($$.Execution.Input))",
         "sourceName": "N/A (invalid execution input)",
         "objectFailureRows.$": "$htmlNotApplicable",
         "failedLayer": "N/A",
@@ -193,34 +207,70 @@
         "taskName.$": "States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 2)",
         "metadataSchema.$": "States.Format('{}.{}', States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 0), States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 1))"
       },
-      "Next": "TriggerGlueJob"
+      "Next": "TriggerFileFreshnessJob"
     },
-    "TriggerGlueJob": {
+    "TriggerFileFreshnessJob": {
       "Type": "Task",
-      "Comment": "Starts the Glue extraction job named in the request, passes it the source name, and waits for it to finish. Validation is not part of this step. If the job is still running after two hours this step gives up and the failure email is sent. The job is never started a second time, because a second start would load the same data again.",
+      "Comment": "Runs before ingestion. Starts the file-freshness Glue job and waits for it. The job checks each FILE_FRESHNESS rule for this source: the newest source file under SOURCE_S3_PATH must have been modified within max_age_hours. It does not read file contents. SNOWFLAKE_CONNECTION is a default argument on that job, so only --SOURCE_NAME is passed. The job is not retried. If it is still running after 30 minutes this step gives up. A failure sends one email and does not start ingestion.",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
-        "JobName.$": "$.glueJobName",
+        "JobName.$": "$.fileFreshnessGlueJobName",
         "Arguments": {
           "--SOURCE_NAME.$": "$.SOURCE_NAME"
         }
       },
-      "TimeoutSeconds": 7200,
+      "TimeoutSeconds": 1800,
       "ResultPath": null,
       "Catch": [
         {
           "ErrorEquals": [
             "States.ALL"
           ],
-          "ResultPath": "$.GlueJobError",
-          "Next": "ValidateGlueErrorCause"
+          "ResultPath": "$.FileFreshnessError",
+          "Next": "ValidateFileFreshnessErrorCause"
         }
       ],
-      "Next": "LookupIngestionRunsForValidation"
+      "Next": "TriggerGlueJob"
     },
-    "LookupIngestionRunsForValidation": {
+    "ValidateFileFreshnessErrorCause": {
+      "Type": "Choice",
+      "Comment": "File freshness failed. If Glue returned a readable job result, its details are used in the email and the failed rules are listed. If not (the job could not start, or this step stopped waiting after 30 minutes), a shorter email is prepared.",
+      "Choices": [
+        {
+          "Variable": "$.FileFreshnessError.Cause",
+          "IsPresent": false,
+          "Next": "PrepareFileFreshnessFailureNotificationMinimal"
+        },
+        {
+          "And": [
+            {
+              "Variable": "$.FileFreshnessError.Cause",
+              "IsString": true
+            },
+            {
+              "Variable": "$.FileFreshnessError.Cause",
+              "StringMatches": "{*"
+            },
+            {
+              "Variable": "$.FileFreshnessError.Cause",
+              "StringMatches": "*}"
+            }
+          ],
+          "Next": "ParseFileFreshnessErrorCause"
+        }
+      ],
+      "Default": "PrepareFileFreshnessFailureNotificationMinimal"
+    },
+    "ParseFileFreshnessErrorCause": {
+      "Type": "Pass",
+      "QueryLanguage": "JSONata",
+      "Comment": "Reads the file-freshness Glue result and keeps the status, run id, error, start time and finish time for the email.",
+      "Output": "{% ($c := $parse($states.input.FileFreshnessError.Cause); $text := function($v, $d) { $type($v) = 'string' and $v != '' ? $v : $d }; $time := function($v) { $type($v) = 'number' ? $fromMillis($v, '[Y0001]-[M01]-[D01] [H01]:[m01]:[s01] UTC') : $text($v, 'Unknown') }; $merge([$states.input, {'FileFreshnessRun': {'status': $text($c.JobRunState, 'FAILED'), 'runId': $text($c.Id, 'N/A'), 'errorMessage': $text($c.ErrorMessage, 'Glue reported no error message -- check the job run logs.'), 'startedAt': $time($c.StartedOn), 'completedAt': $time($c.CompletedOn)}}])) %}",
+      "Next": "GetFailedFileFreshnessRules"
+    },
+    "GetFailedFileFreshnessRules": {
       "Type": "Task",
-      "Comment": "Runs only after Glue extraction succeeded. Reads the SUCCESS JOB_LOG rows this run wrote for the source (layer S3, started at or after this workflow started). Each row is one ingestion job. The validation script checks one JOB_ID and one JOB_LOG_ID, so the next step starts it once per row. JOB_ID stays text, so 0001 is not returned as 1.",
+      "Comment": "After a failed file-freshness job, lists the FILE_FRESHNESS rules of this source that ended FAILED or ERROR in OBJECT_VALIDATION_LOG during this run. Those rows have no JOB_LOG_ID, because ingestion has not started. Up to 50 rules are shown.",
       "Resource": "arn:aws:states:::http:invoke",
       "Parameters": {
         "ApiEndpoint.$": "$sfApiEndpoint",
@@ -230,13 +280,12 @@
         },
         "Headers.$": "$sfHeaders",
         "RequestBody": {
-          "statement.$": "States.Format('SELECT TO_VARCHAR(JOB_ID), TO_VARCHAR(JOB_LOG_ID) FROM {}.JOB_LOG WHERE UPPER(TRIM(SOURCE_NAME)) = UPPER(TRIM(\\'{}\\')) AND UPPER(TRIM(STATUS)) = \\'SUCCESS\\' AND UPPER(TRIM(COALESCE(LAYER, \\'\\'))) = \\'S3\\' AND START_TIME >= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\')) ORDER BY JOB_LOG_ID', $metadataSchema, $.SOURCE_NAME, $objectLogTimeZone, $$.Execution.StartTime)",
+          "statement.$": "States.Format('WITH FAILED_OBJECTS AS (SELECT O.JOB_ID, VL.OBJECT_ID, VL.LAYER, \\'Rule \\' || COALESCE(TO_VARCHAR(VL.VALIDATION_ID), \\'?\\') || \\' \\' || COALESCE(TO_VARCHAR(VL.STATUS), \\'?\\') || \\': \\' || COALESCE(TO_VARCHAR(VL.MESSAGE), \\'(no message)\\') || \\' (expected \\' || COALESCE(TO_VARCHAR(VL.EXPECTED_VALUE), \\'N/A\\') || \\', actual \\' || COALESCE(TO_VARCHAR(VL.ACTUAL_VALUE), \\'N/A\\') || \\')\\' AS MESSAGE FROM {}.OBJECT_VALIDATION_LOG VL LEFT JOIN {}.OBJECT_CONFIG O ON O.OBJECT_ID = VL.OBJECT_ID WHERE VL.JOB_LOG_ID IS NULL AND UPPER(TRIM(VL.SOURCE_NAME)) = UPPER(TRIM(\\'{}\\')) AND UPPER(TRIM(VL.STATUS)) IN (\\'FAILED\\', \\'ERROR\\') AND VL.START_TIME >= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\')) AND VL.START_TIME <= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\'))){} SELECT {}', $metadataSchema, $metadataSchema, $.SOURCE_NAME, $objectLogTimeZone, $$.Execution.StartTime, $objectLogTimeZone, $$.State.EnteredTime, $sqlBoundedObjects, $sqlObjectRowsHtml)",
           "warehouse.$": "$sfWarehouse",
           "timeout.$": "$sfStatementTimeout"
         }
       },
-      "ResultPath": "$.IngestionRuns",
-      "TimeoutSeconds": 90,
+      "ResultPath": "$.FileFreshnessRuleDetails",
       "Retry": [
         {
           "ErrorEquals": [
@@ -260,82 +309,387 @@
           "ErrorEquals": [
             "States.ALL"
           ],
-          "ResultPath": "$.ValidationLookupError",
-          "Next": "PrepareValidationLookupFailedNotification"
+          "ResultPath": "$.FileFreshnessRuleLookupError",
+          "Next": "PrepareFileFreshnessRuleFallback"
         }
       ],
-      "Next": "EvaluateIngestionRunsForValidation"
+      "Next": "CheckFileFreshnessRuleDataPresent"
     },
-    "EvaluateIngestionRunsForValidation": {
+    "CheckFileFreshnessRuleDataPresent": {
       "Type": "Choice",
-      "Comment": "A missing or empty answer means there is no successful extract to validate, so the root task is not started. One or more rows go on to the validation jobs.",
+      "Comment": "Uses the list of failed rules when Snowflake returned one; otherwise puts a short note in its place so the email can still be sent.",
       "Choices": [
         {
-          "Variable": "$.IngestionRuns.ResponseBody.data[0][0]",
+          "Variable": "$.FileFreshnessRuleDetails.ResponseBody.data[0][0]",
           "IsPresent": false,
-          "Next": "PrepareValidationLookupFailedNotification"
+          "Next": "PrepareFileFreshnessRuleFallback"
+        }
+      ],
+      "Default": "PrepareFileFreshnessFailureNotification"
+    },
+    "PrepareFileFreshnessRuleFallback": {
+      "Type": "Pass",
+      "Comment": "Writes the note used when the failed-rule list could not be loaded. The email still describes the Glue failure.",
+      "Parameters": {
+        "ResponseBody": {
+          "data.$": "States.Array(States.Array($htmlObjectLookupFailed))"
+        }
+      },
+      "ResultPath": "$.FileFreshnessRuleDetails",
+      "Next": "PrepareFileFreshnessFailureNotification"
+    },
+    "PrepareFileFreshnessFailureNotification": {
+      "Type": "Pass",
+      "Comment": "Builds the email for a file-freshness job that started and then failed. Ingestion is not started.",
+      "Parameters": {
+        "component": "FILE_FRESHNESS",
+        "taskName.$": "$.fileFreshnessGlueJobName",
+        "rootTaskName": "N/A (file freshness failed before ingestion was triggered)",
+        "status.$": "$.FileFreshnessRun.status",
+        "runId.$": "$.FileFreshnessRun.runId",
+        "startedAt.$": "$.FileFreshnessRun.startedAt",
+        "completedAt.$": "$.FileFreshnessRun.completedAt",
+        "errorMessage.$": "$.FileFreshnessRun.errorMessage",
+        "sourceName.$": "$.SOURCE_NAME",
+        "objectFailureRows.$": "$.FileFreshnessRuleDetails.ResponseBody.data[0][0]",
+        "failedLayer": "FILE_FRESHNESS",
+        "failedLayers": "FILE_FRESHNESS",
+        "failedTaskRows": ""
+      },
+      "ResultPath": "$.FailureDetail",
+      "Next": "ResolveSesFromAddress"
+    },
+    "PrepareFileFreshnessFailureNotificationMinimal": {
+      "Type": "Pass",
+      "Comment": "Builds the email when the file-freshness job could not be started, ran longer than 30 minutes, or returned an unreadable error. Ingestion is not started.",
+      "Parameters": {
+        "component": "FILE_FRESHNESS",
+        "taskName.$": "$.fileFreshnessGlueJobName",
+        "rootTaskName": "N/A (file freshness failed before ingestion was triggered)",
+        "status": "FAILED",
+        "runId": "N/A (no job run result available)",
+        "startedAt.$": "$$.Execution.StartTime",
+        "completedAt.$": "$$.State.EnteredTime",
+        "errorMessage.$": "States.Format('File freshness job {} could not be started or monitored: {}', $.fileFreshnessGlueJobName, States.JsonToString($.FileFreshnessError))",
+        "sourceName.$": "$.SOURCE_NAME",
+        "objectFailureRows.$": "$htmlNotApplicable",
+        "failedLayer": "FILE_FRESHNESS",
+        "failedLayers": "FILE_FRESHNESS",
+        "failedTaskRows": ""
+      },
+      "ResultPath": "$.FailureDetail",
+      "Next": "ResolveSesFromAddress"
+    },
+    "TriggerGlueJob": {
+      "Type": "Task",
+      "Comment": "Starts the Glue ingestion job named in the request, passes it the source name, and waits for it to finish. File freshness has already passed. The job extracts the files; the separate validation job checks them next. If it is still running after two hours this step gives up and the failure email is sent. The job is never started a second time, because a second start would load the same data again.",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName.$": "$.glueJobName",
+        "Arguments": {
+          "--SOURCE_NAME.$": "$.SOURCE_NAME"
+        }
+      },
+      "TimeoutSeconds": 7200,
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.GlueJobError",
+          "Next": "ValidateGlueErrorCause"
+        }
+      ],
+      "Next": "GetIngestionJobRuns"
+    },
+    "GetIngestionJobRuns": {
+      "Type": "Task",
+      "Comment": "Runs only after the Glue ingestion job succeeded. Lists the ingestion jobs that run processed, so each can be validated: for every JOB_TYPE = 'GLUE' job of this source, the newest JOB_LOG row started during this execution, as [JOB_ID, JOB_LOG_ID] (both as text, so a zero-padded JOB_ID such as 0101 is kept). The row's status is not filtered here: the validation job itself refuses a row that is not SUCCESS, so a lost status update fails loudly instead of the job being skipped. If the lookup fails, the validation failure email is sent and the root task is not started.",
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "$sfApiEndpoint",
+        "Method": "POST",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders",
+        "RequestBody": {
+          "statement.$": "States.Format('SELECT TO_VARCHAR(JL.JOB_ID) AS JOB_ID, TO_VARCHAR(JL.JOB_LOG_ID) AS JOB_LOG_ID FROM {}.JOB_LOG JL JOIN {}.JOB_CONFIG JC ON JC.JOB_ID = JL.JOB_ID WHERE UPPER(TRIM(JC.JOB_TYPE)) = \\'GLUE\\' AND UPPER(TRIM(JL.SOURCE_NAME)) = UPPER(TRIM(\\'{}\\')) AND JL.START_TIME >= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\')) QUALIFY ROW_NUMBER() OVER (PARTITION BY JL.JOB_ID ORDER BY JL.START_TIME DESC, JL.JOB_LOG_ID DESC) = 1 ORDER BY JL.JOB_ID', $metadataSchema, $metadataSchema, $.SOURCE_NAME, $objectLogTimeZone, $$.Execution.StartTime)",
+          "warehouse.$": "$sfWarehouse",
+          "timeout.$": "$sfStatementTimeout"
+        }
+      },
+      "ResultPath": "$.IngestionJobRuns",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Http.StatusCode.429",
+            "States.Http.StatusCode.500",
+            "States.Http.StatusCode.502",
+            "States.Http.StatusCode.503",
+            "States.Http.StatusCode.504",
+            "Events.ConnectionResource.InternalError",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 30,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.ValidationStageError",
+          "Next": "PrepareValidationFailureNotificationMinimal"
+        }
+      ],
+      "Next": "EvaluateIngestionJobRuns"
+    },
+    "EvaluateIngestionJobRuns": {
+      "Type": "Choice",
+      "Comment": "Validates the jobs that were found. If Snowflake returned no row (or no result), nothing can be validated, so the run fails with the validation email instead of starting the root task.",
+      "Choices": [
+        {
+          "Or": [
+            {
+              "Variable": "$.IngestionJobRuns.ResponseBody.data[0][0]",
+              "IsPresent": false
+            },
+            {
+              "Variable": "$.IngestionJobRuns.ResponseBody.data[0][1]",
+              "IsPresent": false
+            }
+          ],
+          "Next": "PrepareValidationNoJobsNotification"
         }
       ],
       "Default": "RunValidationJobs"
     },
     "RunValidationJobs": {
       "Type": "Map",
-      "Comment": "Starts the validation Glue job once for each successful extract. The job name comes from validationJobName. JOB_ID_PARAM and JOB_LOG_ID_PARAM come from the lookup. SNOWFLAKE_CONNECTION is a default argument on that Glue job, so it is not passed here. Up to three validations run at once. When every job succeeds, the Snowflake root task starts. One failure stops the map and the root task is not started.",
-      "ItemsPath": "$.IngestionRuns.ResponseBody.data",
-      "MaxConcurrency": 3,
-      "ResultPath": null,
+      "Comment": "Runs the Glue validation job once for every ingestion job found, at most five at a time, with --JOB_ID_PARAM and --JOB_LOG_ID_PARAM. Each run catches its own failure and reports it as a result, so every validation runs to the end and one email can list every failed job. A validation is never started twice for the same job. SNOWFLAKE_CONNECTION is a default argument on that job.",
+      "ItemsPath": "$.IngestionJobRuns.ResponseBody.data",
       "ItemSelector": {
-        "validationJobName.$": "$.validationJobName",
         "jobId.$": "$$.Map.Item.Value[0]",
-        "jobLogId.$": "$$.Map.Item.Value[1]"
+        "jobLogId.$": "$$.Map.Item.Value[1]",
+        "validationGlueJobName.$": "$.validationGlueJobName"
       },
+      "MaxConcurrency": 5,
       "ItemProcessor": {
         "ProcessorConfig": {
           "Mode": "INLINE"
         },
-        "StartAt": "TriggerValidationJob",
+        "StartAt": "StartValidationJob",
         "States": {
-          "TriggerValidationJob": {
+          "StartValidationJob": {
             "Type": "Task",
-            "Comment": "Runs Everyday_Validation_New for this one successful JOB_LOG row and waits for it to finish. A second start is not attempted.",
+            "Comment": "Starts the Glue validation job for one ingestion job and waits for it to finish. It is not retried, and it gives up after one hour.",
             "Resource": "arn:aws:states:::glue:startJobRun.sync",
             "Parameters": {
-              "JobName.$": "$.validationJobName",
+              "JobName.$": "$.validationGlueJobName",
               "Arguments": {
                 "--JOB_ID_PARAM.$": "$.jobId",
                 "--JOB_LOG_ID_PARAM.$": "$.jobLogId"
               }
             },
             "TimeoutSeconds": 3600,
+            "ResultSelector": {
+              "glueRunId.$": "$.Id"
+            },
+            "ResultPath": "$.GlueRun",
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "States.ALL"
+                ],
+                "ResultPath": "$.ValidationError",
+                "Next": "CheckValidationErrorCause"
+              }
+            ],
+            "Next": "ValidationJobSucceeded"
+          },
+          "ValidationJobSucceeded": {
+            "Type": "Pass",
+            "Comment": "Records a passed validation for this job.",
+            "Parameters": {
+              "jobId.$": "$.jobId",
+              "jobLogId.$": "$.jobLogId",
+              "status": "SUCCEEDED",
+              "glueRunId.$": "$.GlueRun.glueRunId",
+              "errorMessage": ""
+            },
+            "End": true
+          },
+          "CheckValidationErrorCause": {
+            "Type": "Choice",
+            "Comment": "If Glue returned a readable job result, its details are recorded; otherwise (the job could not start, or the one-hour limit passed) the raw error is recorded.",
+            "Choices": [
+              {
+                "Variable": "$.ValidationError.Cause",
+                "IsPresent": false,
+                "Next": "RecordValidationFailureRaw"
+              },
+              {
+                "And": [
+                  {
+                    "Variable": "$.ValidationError.Cause",
+                    "IsString": true
+                  },
+                  {
+                    "Variable": "$.ValidationError.Cause",
+                    "StringMatches": "{*"
+                  },
+                  {
+                    "Variable": "$.ValidationError.Cause",
+                    "StringMatches": "*}"
+                  }
+                ],
+                "Next": "ParseValidationErrorCause"
+              }
+            ],
+            "Default": "RecordValidationFailureRaw"
+          },
+          "ParseValidationErrorCause": {
+            "Type": "Pass",
+            "QueryLanguage": "JSONata",
+            "Comment": "Records a failed validation for this job with the Glue run id, final state and error message. A missing value is replaced with a short explanation.",
+            "Output": "{% ($c := $parse($states.input.ValidationError.Cause); $text := function($v, $d) { $type($v) = 'string' and $v != '' ? $v : $d }; {'jobId': $states.input.jobId, 'jobLogId': $states.input.jobLogId, 'status': 'FAILED', 'glueRunId': $text($c.Id, 'N/A'), 'errorMessage': $text($c.JobRunState, 'FAILED') & ': ' & $text($c.ErrorMessage, 'Glue reported no error message -- check the job run logs.')}) %}",
+            "End": true
+          },
+          "RecordValidationFailureRaw": {
+            "Type": "Pass",
+            "Comment": "Records a failed validation for this job when Glue returned no readable job result, keeping the raw error.",
+            "Parameters": {
+              "jobId.$": "$.jobId",
+              "jobLogId.$": "$.jobLogId",
+              "status": "FAILED",
+              "glueRunId": "N/A",
+              "errorMessage.$": "States.Format('validation job could not be started or monitored: {}', States.JsonToString($.ValidationError))"
+            },
             "End": true
           }
         }
       },
+      "ResultPath": "$.ValidationResults",
       "Catch": [
         {
           "ErrorEquals": [
             "States.ALL"
           ],
-          "ResultPath": "$.ValidationError",
-          "Next": "PrepareValidationFailureNotification"
+          "ResultPath": "$.ValidationStageError",
+          "Next": "PrepareValidationFailureNotificationMinimal"
         }
       ],
-      "Next": "InvokeSnowflakeRootTask"
+      "Next": "SummarizeValidationResults"
     },
-    "PrepareValidationLookupFailedNotification": {
+    "SummarizeValidationResults": {
       "Type": "Pass",
-      "Comment": "Builds the email sent when extraction succeeded but the successful JOB_LOG rows could not be read, or none were found. The validation job and the Snowflake root task are not started.",
+      "QueryLanguage": "JSONata",
+      "Comment": "Counts the validation results and, for the email, lists every failed job with its JOB_LOG_ID and error, and the failed Glue run ids. The counts are always numbers, so the next step can always decide.",
+      "Output": "{% ($r := $states.input.ValidationResults; $f := $r[status = 'FAILED']; $merge([$states.input, {'ValidationSummary': {'totalCount': $count($r), 'failedCount': $count($f), 'runIds': $count($f) > 0 ? $join($f.glueRunId, ', ') : 'N/A', 'errorMessage': 'Validation failed for ' & $string($count($f)) & ' of ' & $string($count($r)) & ' job(s): ' & ($count($f) > 0 ? $join($f.('JOB_ID ' & jobId & ' (JOB_LOG_ID ' & jobLogId & '): ' & errorMessage), '; ') : '')}}])) %}",
+      "Next": "EvaluateValidationResults"
+    },
+    "EvaluateValidationResults": {
+      "Type": "Choice",
+      "QueryLanguage": "JSONata",
+      "Comment": "The only way to the Snowflake root task. It is started only when at least one job was validated and none failed; anything else (including a missing count) goes to the validation failure email.",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.ValidationSummary.failedCount = 0 and $states.input.ValidationSummary.totalCount >= 1 %}",
+          "Next": "InvokeSnowflakeRootTask"
+        }
+      ],
+      "Default": "GetFailedValidationRules"
+    },
+    "GetFailedValidationRules": {
+      "Type": "Task",
+      "Comment": "After a failed validation, lists the rules of this source that ended FAILED or ERROR in OBJECT_VALIDATION_LOG during this run (job id, object id, layer, and rule id, status, message, expected and actual value), so they appear in the validation failure email. Up to 50 rules are shown, with a note when there are more.",
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "$sfApiEndpoint",
+        "Method": "POST",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders",
+        "RequestBody": {
+          "statement.$": "States.Format('WITH FAILED_OBJECTS AS (SELECT JL.JOB_ID, VL.OBJECT_ID, VL.LAYER, \\'Rule \\' || COALESCE(TO_VARCHAR(VL.VALIDATION_ID), \\'?\\') || \\' \\' || COALESCE(TO_VARCHAR(VL.STATUS), \\'?\\') || \\': \\' || COALESCE(TO_VARCHAR(VL.MESSAGE), \\'(no message)\\') || \\' (expected \\' || COALESCE(TO_VARCHAR(VL.EXPECTED_VALUE), \\'N/A\\') || \\', actual \\' || COALESCE(TO_VARCHAR(VL.ACTUAL_VALUE), \\'N/A\\') || \\')\\' AS MESSAGE FROM {}.OBJECT_VALIDATION_LOG VL JOIN {}.JOB_LOG JL ON JL.JOB_LOG_ID = VL.JOB_LOG_ID WHERE UPPER(TRIM(JL.SOURCE_NAME)) = UPPER(TRIM(\\'{}\\')) AND UPPER(TRIM(VL.STATUS)) IN (\\'FAILED\\', \\'ERROR\\') AND VL.START_TIME >= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\')) AND VL.START_TIME <= CONVERT_TIMEZONE(\\'UTC\\', \\'{}\\', TO_TIMESTAMP_NTZ(\\'{}\\'))){} SELECT {}', $metadataSchema, $metadataSchema, $.SOURCE_NAME, $objectLogTimeZone, $$.Execution.StartTime, $objectLogTimeZone, $$.State.EnteredTime, $sqlBoundedObjects, $sqlObjectRowsHtml)",
+          "warehouse.$": "$sfWarehouse",
+          "timeout.$": "$sfStatementTimeout"
+        }
+      },
+      "ResultPath": "$.ValidationRuleDetails",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Http.StatusCode.429",
+            "States.Http.StatusCode.500",
+            "States.Http.StatusCode.502",
+            "States.Http.StatusCode.503",
+            "States.Http.StatusCode.504",
+            "Events.ConnectionResource.InternalError",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 30,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.ValidationRuleLookupError",
+          "Next": "PrepareValidationRuleFallback"
+        }
+      ],
+      "Next": "CheckValidationRuleDataPresent"
+    },
+    "CheckValidationRuleDataPresent": {
+      "Type": "Choice",
+      "Comment": "Uses the list of failed rules when Snowflake returned one; otherwise puts a short note in its place so the email can still be sent.",
+      "Choices": [
+        {
+          "Variable": "$.ValidationRuleDetails.ResponseBody.data[0][0]",
+          "IsPresent": false,
+          "Next": "PrepareValidationRuleFallback"
+        }
+      ],
+      "Default": "PrepareValidationFailureNotification"
+    },
+    "PrepareValidationRuleFallback": {
+      "Type": "Pass",
+      "Comment": "Writes the note used when the failed-rule list could not be loaded. The email still lists every failed job and its Glue error.",
+      "Parameters": {
+        "ResponseBody": {
+          "data.$": "States.Array(States.Array($htmlObjectLookupFailed))"
+        }
+      },
+      "ResultPath": "$.ValidationRuleDetails",
+      "Next": "PrepareValidationFailureNotification"
+    },
+    "PrepareValidationFailureNotification": {
+      "Type": "Pass",
+      "Comment": "Builds the email for a validation that ran and failed: every failed job with its JOB_LOG_ID and Glue error, the failed Glue run ids, and the failed rules. The Snowflake root task is not started.",
       "Parameters": {
         "component": "VALIDATION",
-        "taskName.$": "$.validationJobName",
-        "rootTaskName.$": "$.rootTask",
+        "taskName.$": "$.validationGlueJobName",
+        "rootTaskName": "N/A (validation failed before the Snowflake root task was triggered)",
         "status": "FAILED",
-        "runId": "N/A",
+        "runId.$": "$.ValidationSummary.runIds",
         "startedAt.$": "$$.Execution.StartTime",
         "completedAt.$": "$$.State.EnteredTime",
-        "errorMessage": "Glue extraction succeeded, but no SUCCESS JOB_LOG row with LAYER S3 was found for this source since the workflow started, or the lookup failed. Validation was not started, and the Snowflake root task was not started.",
+        "errorMessage.$": "$.ValidationSummary.errorMessage",
+        "objectFailureRows.$": "$.ValidationRuleDetails.ResponseBody.data[0][0]",
         "sourceName.$": "$.SOURCE_NAME",
-        "objectFailureRows.$": "$htmlNotApplicable",
         "failedLayer": "VALIDATION",
         "failedLayers": "VALIDATION",
         "failedTaskRows": ""
@@ -343,20 +697,41 @@
       "ResultPath": "$.FailureDetail",
       "Next": "ResolveSesFromAddress"
     },
-    "PrepareValidationFailureNotification": {
+    "PrepareValidationFailureNotificationMinimal": {
       "Type": "Pass",
-      "Comment": "Builds the email sent when a validation Glue job failed or ran longer than one hour. The Snowflake root task was not started.",
+      "Comment": "Builds the email when the validation stage itself could not be completed: the ingestion jobs could not be listed, or the validation runs could not be managed. It includes the raw error. The Snowflake root task is not started.",
       "Parameters": {
         "component": "VALIDATION",
-        "taskName.$": "$.validationJobName",
-        "rootTaskName.$": "$.rootTask",
+        "taskName.$": "$.validationGlueJobName",
+        "rootTaskName": "N/A (validation failed before the Snowflake root task was triggered)",
         "status": "FAILED",
-        "runId": "N/A",
+        "runId": "N/A (no validation run result available)",
         "startedAt.$": "$$.Execution.StartTime",
         "completedAt.$": "$$.State.EnteredTime",
-        "errorMessage.$": "States.Format('Validation Glue job failed after extraction. The Snowflake root task was not started. {}', States.JsonToString($.ValidationError))",
-        "sourceName.$": "$.SOURCE_NAME",
+        "errorMessage.$": "States.Format('The validation stage could not be completed (validation job {}): {}', $.validationGlueJobName, States.JsonToString($.ValidationStageError))",
         "objectFailureRows.$": "$htmlNotApplicable",
+        "sourceName.$": "$.SOURCE_NAME",
+        "failedLayer": "VALIDATION",
+        "failedLayers": "VALIDATION",
+        "failedTaskRows": ""
+      },
+      "ResultPath": "$.FailureDetail",
+      "Next": "ResolveSesFromAddress"
+    },
+    "PrepareValidationNoJobsNotification": {
+      "Type": "Pass",
+      "Comment": "Builds the email when the Glue ingestion succeeded but no ingestion job of this source was found in JOB_LOG for this run, so nothing could be validated. The Snowflake root task is not started.",
+      "Parameters": {
+        "component": "VALIDATION",
+        "taskName.$": "$.validationGlueJobName",
+        "rootTaskName": "N/A (validation failed before the Snowflake root task was triggered)",
+        "status": "FAILED",
+        "runId": "N/A (no ingestion job found to validate)",
+        "startedAt.$": "$$.Execution.StartTime",
+        "completedAt.$": "$$.State.EnteredTime",
+        "errorMessage.$": "States.Format('Glue ingestion job {} succeeded, but no JOB_LOG row of a JOB_TYPE = GLUE job of this source was found for this run (the lookup returned no row or no result), so nothing could be validated. Check {}.JOB_LOG and {}.JOB_CONFIG for this source.', $.glueJobName, $metadataSchema, $metadataSchema)",
+        "objectFailureRows.$": "$htmlNotApplicable",
+        "sourceName.$": "$.SOURCE_NAME",
         "failedLayer": "VALIDATION",
         "failedLayers": "VALIDATION",
         "failedTaskRows": ""
@@ -366,7 +741,7 @@
     },
     "InvokeSnowflakeRootTask": {
       "Type": "Task",
-      "Comment": "Runs only after every validation job succeeded. Asks Snowflake to execute the root task, which starts the bronze, silver and gold work. It is deliberately not retried: a second call would start a second load.",
+      "Comment": "Runs only after the Glue ingestion and every validation succeeded. Asks Snowflake to execute the root task, which starts the bronze, silver and gold work. It is deliberately not retried: a second call would start a second load.",
       "Resource": "arn:aws:states:::http:invoke",
       "Parameters": {
         "ApiEndpoint.$": "$sfApiEndpoint",
@@ -1405,12 +1780,17 @@
     },
     "RouteFailureToFailState": {
       "Type": "Choice",
-      "Comment": "Ends the run with a result name that says what failed: bad request, Glue, reaching Snowflake, the 30-minute wait running out, or the Snowflake layer (bronze, silver or gold) whose task or data items failed first. A failed root task, an unrecognised layer or a success that could not be verified ends as SnowflakeLoadFailed.",
+      "Comment": "Ends the run with a result name that says what failed: bad request, file freshness, Glue ingestion, validation, reaching Snowflake, the 30-minute wait running out, or the Snowflake layer (bronze, silver or gold) whose task or data items failed first. A failed root task, an unrecognised layer or a success that could not be verified ends as SnowflakeLoadFailed.",
       "Choices": [
         {
           "Variable": "$.FailureDetail.component",
           "StringEquals": "INPUT_VALIDATION",
           "Next": "InvalidExecutionInput"
+        },
+        {
+          "Variable": "$.FailureDetail.component",
+          "StringEquals": "FILE_FRESHNESS",
+          "Next": "FileFreshnessFailed"
         },
         {
           "Variable": "$.FailureDetail.component",
@@ -1420,7 +1800,7 @@
         {
           "Variable": "$.FailureDetail.component",
           "StringEquals": "VALIDATION",
-          "Next": "ValidationJobFailed"
+          "Next": "ValidationFailed"
         },
         {
           "Variable": "$.FailureDetail.component",
@@ -1478,7 +1858,7 @@
       "Type": "Fail",
       "Comment": "Ends the run because the request was rejected. Neither Glue nor Snowflake was started.",
       "Error": "InvalidExecutionInput",
-      "Cause": "The execution input was rejected: SOURCE_NAME, glueJobName, validationJobName and rootTask (DATABASE.SCHEMA.TASK) are required. Neither Glue nor Snowflake was started."
+      "Cause": "The execution input was rejected: SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask (DATABASE.SCHEMA.TASK) are required. Neither Glue nor Snowflake was started."
     },
     "GlueJobFailed": {
       "Type": "Fail",
@@ -1486,11 +1866,17 @@
       "Error": "GlueJobFailed",
       "Cause": "Glue job failed. Snowflake root task was not triggered."
     },
-    "ValidationJobFailed": {
+    "FileFreshnessFailed": {
       "Type": "Fail",
-      "Comment": "Ends the run because validation failed, timed out, or the successful extract rows could not be found. The Snowflake root task was not started.",
-      "Error": "ValidationJobFailed",
-      "Cause": "Validation did not pass after Glue extraction. The Snowflake root task was not triggered."
+      "Comment": "Ends the run because the source files were not fresh enough, or the file-freshness check could not be completed. The ingestion job was not started.",
+      "Error": "FileFreshnessFailed",
+      "Cause": "Source file freshness did not pass. The ingestion job was not triggered. The failure email lists the failed rules; check OBJECT_VALIDATION_LOG for the rows with no JOB_LOG_ID."
+    },
+    "ValidationFailed": {
+      "Type": "Fail",
+      "Comment": "Ends the run because a validation failed, no ingestion job could be found to validate, or the validation stage could not be completed. The Snowflake root task was not started.",
+      "Error": "ValidationFailed",
+      "Cause": "Glue validation failed. Snowflake root task was not triggered. The failure email lists every failed job and rule; check OBJECT_VALIDATION_LOG and the validation job runs for details."
     },
     "SnowflakeOrchestrationFailed": {
       "Type": "Fail",
