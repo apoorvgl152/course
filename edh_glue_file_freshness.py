@@ -1,56 +1,56 @@
 """
 ===============================================================================
-METADATA-DRIVEN FILE FRESHNESS (PRE-INGESTION)
+METADATA-DRIVEN PRE-INGESTION VALIDATION
 ===============================================================================
 
-Checks that the source files for a load are fresh enough to ingest, and runs
-before the ingestion job. It looks at file timestamps, not at values inside
-the files: the newest source file under each object's SOURCE_S3_PATH must have
-been written within VALIDATION_PARAMS.max_age_hours of this run's start.
+Runs every active PRE_INGESTION rule for the requested sources, then returns.
+The state machine starts ingestion only when this job succeeds. A failure here
+raises, Glue marks the run FAILED, and ingestion is not started.
 
-This is separate from DATA_FRESHNESS, which runs after ingestion and compares
-MAX(COLUMN_NAME) inside the Parquet that ingestion wrote. This job does not
-read file contents, does not write S3, and does not start ingestion.
+Nothing in this file names a source, an object, a bucket, a file, or a
+threshold. Those come from Snowflake:
 
-The rule lives in the same metadata table as the post-ingestion checks, so
-adding it to an object is an INSERT, not a code change.
-
-    OBJECT_VALIDATION_CONFIG   one FILE_FRESHNESS row per object (read)
+    OBJECT_VALIDATION_CONFIG   what to run (read)
+    OBJECT_CONFIG              where the source file lives (read)
+    JOB_CONFIG                 which job owns the object (read)
     OBJECT_VALIDATION_LOG      one row per rule execution (written)
-    OBJECT_CONFIG / JOB_CONFIG which files to check (read)
+
+The file location for SOURCE_FILE_FRESHNESS is OBJECT_CONFIG.SOURCE_S3_PATH,
+joined on OBJECT_ID. There is no separate path column on the validation row.
+If that path is missing, the rule is ERROR and ingestion does not start.
+
+PRE_INGESTION rules are always critical. A row with IS_CRITICAL other than
+TRUE, or with COLUMN_NAME set, is rejected and fails the run. This job does
+not read columns inside a file. Post-ingestion checks, including
+DATA_FRESHNESS, stay in the other Glue job and are not loaded here
+(VALIDATION_STAGE is the filter).
 
 There is no JOB_LOG row yet. JOB_LOG_ID and OBJECT_LOG_ID are written NULL, so
-those two columns must allow NULL. The state machine tells this run's rows
-apart from later validation rows by that NULL.
+those two columns must allow NULL. OBJECT_VALIDATION_LOG has no
+VALIDATION_STAGE column; the stage is stored in EFFECTIVE_PARAMS and
+VALIDATION_DETAILS so the post-ingestion insert column list stays the same.
+The logged status is the existing vocabulary: SUCCESS (pass), FAILED (fail),
+ERROR (could not run). The state machine already treats FAILED and ERROR as
+a failure.
 
-    VALIDATION_TYPE      'FILE_FRESHNESS'
-    VALIDATION_ENGINE    'GLUE'
-    VALIDATION_PARAMS    {"max_age_hours": 24}
-    RUN_FREQUENCY        'EVERY_RUN', or the job's JOB_FREQUENCY
-    IS_CRITICAL          a critical rule that does not pass fails this job,
-                         and the state machine then does not start ingestion
-    IS_ACTIVE            inactive rules are not read
-
-Only S3 sources have files to check. A FILE_FRESHNESS rule on any other
-SOURCE_DB is ERROR. A source with no FILE_FRESHNESS rule is left alone: this
-job succeeds and ingestion is allowed to start. Set IS_CRITICAL to TRUE on the
-rule that must block a stale landing.
+A rule runs when its RUN_FREQUENCY is EVERY_RUN or equals the job's
+JOB_FREQUENCY. Any other frequency is skipped. An inactive validation row is
+not read. An inactive object, or an object whose job is not an active GLUE
+job, is not part of this load and is skipped. A validation row whose
+OBJECT_ID is not in OBJECT_CONFIG fails the run, because the file location
+cannot be known.
 
 
-WHAT "FRESH" MEANS
-------------------
-For one object the job lists the keys under OBJECT_CONFIG.SOURCE_S3_PATH and
-keeps the data files ingestion would see. Keys in a "_tmp_" folder are
-ingestion scratch and are ignored, and so are zero-byte keys.
+SOURCE_FILE_FRESHNESS
+---------------------
+VALIDATION_PARAMS supplies max_age_hours. The newest data file under
+SOURCE_S3_PATH must have been modified at or after (run start - max_age_hours).
+Keys in a "_tmp_" folder are ingestion scratch and are ignored, and so are
+zero-byte keys. The check lists S3; it does not read file contents.
 
-    SUCCESS  the newest kept file was modified at or after
-             (run start - max_age_hours)
-    FAILED   the listing succeeded and the newest file is older than that,
-             or the prefix has no data file
-    ERROR    the check could not run (S3, parameters, a non-S3 source)
-
-LastModified comes from S3 and is compared in UTC. The threshold is fixed at
-RUN_START, the same way DATA_FRESHNESS fixes its reference time.
+    SUCCESS  newest file is inside the configured window
+    FAILED   no data file, or the newest file is older than the window
+    ERROR    the check could not run
 
 
 GLUE JOB PARAMETERS
@@ -59,20 +59,21 @@ GLUE JOB PARAMETERS
   --SNOWFLAKE_CONNECTION  Glue connection for all Snowflake I/O. The state
                           machine does not pass this; it is a default argument
                           on the job.
-  --SOURCE_NAME           One SOURCE_NAME or a comma-separated list, the same
-                          value the state machine passes to ingestion.
+  --SOURCE_NAME           One source or a comma-separated list, the same value
+                          passed to ingestion. It selects rows. It is not a
+                          default source.
 
 
 SCRIPT LAYOUT
 -------------
   1.  LOGGING           structured JSON logging
-  2.  CONSTANTS         table names, the rule type, log columns
+  2.  CONSTANTS         metadata table names and the shared log vocabulary
   3.  RETRY             transient-error retry wrapper
   4.  SNOWFLAKE / S3    connection, parameterised statements, S3 listing
   5.  AUDIT LOGGING     OBJECT_VALIDATION_LOG insert and update
-  6.  METADATA READERS  FILE_FRESHNESS rules for the requested sources
+  6.  METADATA          load PRE_INGESTION rules and reject illegal ones
   7.  SOURCE FILES      listing and the freshness decision
-  8.  ORCHESTRATION     rule / run drivers
+  8.  ORCHESTRATION     dispatch by VALIDATION_TYPE, then the run driver
   9.  ENTRY POINT       Glue argument parsing and bootstrap
 """
 
@@ -317,7 +318,11 @@ GLUE_JOB_TYPE: str = "GLUE"
 EVERY_RUN_FREQUENCY: str = "EVERY_RUN"
 S3_SOURCE_DB: str = "S3"
 
-FILE_FRESHNESS_TYPE: str = "FILE_FRESHNESS"
+# This job's own identity. The stage and engine select rows; they are not
+# thresholds. SOURCE_FILE_FRESHNESS is the VALIDATION_TYPE this process knows
+# how to execute. A new source does not need a new entry. A new check does.
+PRE_INGESTION_STAGE: str = "PRE_INGESTION"
+SOURCE_FILE_FRESHNESS_TYPE: str = "SOURCE_FILE_FRESHNESS"
 FRESHNESS_MAX_AGE_PARAM: str = "max_age_hours"
 
 # Ingestion's scratch-folder prefix. Keys under it are not source files.
@@ -738,11 +743,16 @@ def run_guarded(
 def build_effective_params(rule: dict[str, Any]) -> dict[str, Any]:
     """The settings this rule execution actually used, for EFFECTIVE_PARAMS."""
     return {
-        "VALIDATION_TYPE": FILE_FRESHNESS_TYPE,
-        "VALIDATION_PARAMS": rule["VALIDATION_PARAMS"],
-        "SOURCE_DB": rule["SOURCE_DB"],
-        "SOURCE_S3_PATH": rule["SOURCE_S3_PATH"],
-        "IS_CRITICAL": rule["IS_CRITICAL"],
+        "VALIDATION_STAGE": rule.get("VALIDATION_STAGE"),
+        "VALIDATION_TYPE": rule.get("VALIDATION_TYPE"),
+        "VALIDATION_NAME": rule.get("VALIDATION_NAME"),
+        "VALIDATION_PARAMS": rule.get("VALIDATION_PARAMS"),
+        "COLUMN_NAME": rule.get("COLUMN_NAME"),
+        "SOURCE_NAME": rule.get("SOURCE_NAME"),
+        "SOURCE_DB": rule.get("SOURCE_DB"),
+        "SOURCE_S3_PATH": rule.get("SOURCE_S3_PATH"),
+        "IS_CRITICAL": rule.get("IS_CRITICAL"),
+        "RUN_FREQUENCY": rule.get("RUN_FREQUENCY"),
         "REFERENCE_TIME": RUN_START,
     }
 
@@ -758,7 +768,7 @@ def build_validation_log_row(
         "JOB_LOG_ID": None,
         "OBJECT_LOG_ID": None,
         "LAYER": rule["LAYER"],
-        "SOURCE_NAME": rule["JOB_SOURCE_NAME"],
+        "SOURCE_NAME": rule.get("SOURCE_NAME"),
         "EXPECTED_VALUE": None,
         "ACTUAL_VALUE": None,
         "STATUS": status,
@@ -796,7 +806,7 @@ def insert_validation_log_started(rule: dict[str, Any], start_time: datetime) ->
     """Inserts the STARTED row of one rule execution and returns its id."""
     return insert_log_row(
         build_validation_log_row(
-            rule, VALIDATION_STATUS_STARTED, "File freshness check started", start_time
+            rule, VALIDATION_STATUS_STARTED, "PRE_INGESTION validation started", start_time
         )
     )
 
@@ -869,51 +879,103 @@ def parse_validation_params(raw_params: Any | None) -> dict[str, Any]:
     return dict(raw_params)
 
 
-def fetch_file_freshness_rules(source_names: Sequence[str]) -> list[dict[str, Any]]:
+def fetch_pre_ingestion_rules(source_names: Sequence[str]) -> list[dict[str, Any]]:
     """
-    Every active FILE_FRESHNESS rule of the active GLUE jobs in `source_names`
-    whose RUN_FREQUENCY is EVERY_RUN or equals the job's JOB_FREQUENCY.
-    Ordered like ingestion submits work: job priority, then object sequence,
-    then validation sequence.
+    Every active PRE_INGESTION rule for the requested sources, in
+    VALIDATION_SEQUENCE order. The source list is bound as parameters.
+    Object and job rows are left-joined so a validation that points at a
+    missing object is still returned and can fail the run.
     """
     source_placeholders = ", ".join(["%s"] * len(source_names))
     rows = fetch_rows_as_dicts(
         f"""
-        SELECT V.VALIDATION_ID, V.OBJECT_ID, V.VALIDATION_NAME, V.LAYER,
-               V.VALIDATION_PARAMS, V.IS_CRITICAL, V.VALIDATION_SEQUENCE,
+        SELECT V.VALIDATION_ID, V.OBJECT_ID, V.VALIDATION_TYPE, V.VALIDATION_NAME,
+               V.VALIDATION_DESCRIPTION, V.COLUMN_NAME, V.LAYER, V.VALIDATION_PARAMS,
+               V.VALIDATION_ENGINE, V.IS_CRITICAL, V.RUN_FREQUENCY,
+               V.VALIDATION_SEQUENCE, V.IS_ACTIVE, V.SOURCE_NAME, V.VALIDATION_STAGE,
+               O.OBJECT_ID AS CONFIG_OBJECT_ID,
+               O.IS_ACTIVE AS OBJECT_IS_ACTIVE,
                O.SOURCE_S3_PATH, O.SOURCE_OBJECT_NAME,
-               J.JOB_ID, J.SOURCE_DB, J.SOURCE_NAME AS JOB_SOURCE_NAME
+               J.JOB_ID, J.JOB_TYPE, J.IS_ACTIVE AS JOB_IS_ACTIVE,
+               J.JOB_FREQUENCY, J.SOURCE_DB
         FROM {VALIDATION_CONFIG_TABLE} V
-        JOIN {OBJECT_CONFIG_TABLE} O ON O.OBJECT_ID = V.OBJECT_ID
-        JOIN {JOB_CONFIG_TABLE} J ON J.JOB_ID = O.JOB_ID
-        WHERE J.JOB_TYPE = %s
-          AND J.IS_ACTIVE = TRUE
-          AND O.IS_ACTIVE = TRUE
-          AND V.IS_ACTIVE = TRUE
+        LEFT JOIN {OBJECT_CONFIG_TABLE} O ON O.OBJECT_ID = V.OBJECT_ID
+        LEFT JOIN {JOB_CONFIG_TABLE} J ON J.JOB_ID = O.JOB_ID
+        WHERE V.IS_ACTIVE = TRUE
+          AND V.VALIDATION_STAGE = %s
           AND V.VALIDATION_ENGINE = %s
-          AND V.VALIDATION_TYPE = %s
-          AND UPPER(TRIM(V.RUN_FREQUENCY)) IN (%s, UPPER(TRIM(J.JOB_FREQUENCY)))
-          AND UPPER(TRIM(J.SOURCE_NAME)) IN ({source_placeholders})
-        ORDER BY J.JOB_PRIORITY, J.JOB_ID, O.EXECUTION_SEQUENCE, O.OBJECT_ID,
-                 V.VALIDATION_SEQUENCE, V.VALIDATION_ID
+          AND UPPER(TRIM(V.SOURCE_NAME)) IN ({source_placeholders})
+        ORDER BY V.VALIDATION_SEQUENCE, V.OBJECT_ID, V.VALIDATION_ID
         """,
         (
-            GLUE_JOB_TYPE,
+            PRE_INGESTION_STAGE,
             GLUE_VALIDATION_ENGINE,
-            FILE_FRESHNESS_TYPE,
-            EVERY_RUN_FREQUENCY,
             *(name.upper() for name in source_names),
         ),
-        description="fetch FILE_FRESHNESS rules",
+        description="fetch PRE_INGESTION rules",
     )
-
     log_metadata.info(
         "Found %s active %s rule(s) for SOURCE_NAME(s)=%s.",
         len(rows),
-        FILE_FRESHNESS_TYPE,
+        PRE_INGESTION_STAGE,
         list(source_names),
     )
     return rows
+
+
+def flag_is_true(value: Any) -> bool:
+    """True only for a real boolean True or the text TRUE."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().upper() == "TRUE"
+    return False
+
+
+def pre_ingestion_metadata_violation(rule: dict[str, Any]) -> str | None:
+    """
+    A message when this active PRE_INGESTION row is not allowed to run.
+    None when the row obeys the stage rules.
+    """
+    if not flag_is_true(rule.get("IS_CRITICAL")):
+        return (
+            f"VALIDATION_ID={rule.get('VALIDATION_ID')} OBJECT_ID={rule.get('OBJECT_ID')} "
+            "is not critical. Every PRE_INGESTION validation must have IS_CRITICAL = TRUE."
+        )
+    column_name = rule.get("COLUMN_NAME")
+    if column_name is not None and str(column_name).strip() != "":
+        return (
+            f"VALIDATION_ID={rule.get('VALIDATION_ID')} OBJECT_ID={rule.get('OBJECT_ID')} "
+            f"sets COLUMN_NAME={column_name!r}. Column-level validations are not run "
+            "before ingestion."
+        )
+    if rule.get("CONFIG_OBJECT_ID") is None:
+        return (
+            f"OBJECT_ID={rule.get('OBJECT_ID')} has no OBJECT_CONFIG row, so the source "
+            "file location cannot be read from metadata."
+        )
+    return None
+
+
+def skip_reason(rule: dict[str, Any]) -> str | None:
+    """
+    Why this legal rule is not part of this load. None means it should run.
+    Inactive objects and non-GLUE jobs are not ingested, so they are not checked.
+    """
+    if not flag_is_true(rule.get("OBJECT_IS_ACTIVE")):
+        return "OBJECT_CONFIG.IS_ACTIVE is not TRUE, so ingestion will not read this object."
+    if rule.get("JOB_ID") is None or not flag_is_true(rule.get("JOB_IS_ACTIVE")):
+        return "The object's JOB_CONFIG row is missing or inactive."
+    if str(rule.get("JOB_TYPE") or "").strip().upper() != GLUE_JOB_TYPE:
+        return "The object's job is not JOB_TYPE GLUE."
+    frequency = str(rule.get("RUN_FREQUENCY") or "").strip().upper()
+    job_frequency = str(rule.get("JOB_FREQUENCY") or "").strip().upper()
+    if frequency != EVERY_RUN_FREQUENCY and frequency != job_frequency:
+        return (
+            f"RUN_FREQUENCY {rule.get('RUN_FREQUENCY')!r} does not match this run "
+            f"(EVERY_RUN or JOB_FREQUENCY {rule.get('JOB_FREQUENCY')!r})."
+        )
+    return None
 
 
 # =============================================================================
@@ -983,7 +1045,7 @@ def parse_max_age_hours(params: dict[str, Any]) -> float:
     if FRESHNESS_MAX_AGE_PARAM not in params:
         raise ValueError(
             f"VALIDATION_PARAMS.{FRESHNESS_MAX_AGE_PARAM} is required for "
-            f"{FILE_FRESHNESS_TYPE}."
+            f"{SOURCE_FILE_FRESHNESS_TYPE}."
         )
     raw_age = params[FRESHNESS_MAX_AGE_PARAM]
     if isinstance(raw_age, bool) or not isinstance(raw_age, (int, float, str)):
@@ -1056,36 +1118,93 @@ def assess_file_freshness(
     )
 
 
-def check_rule(rule: dict[str, Any], listing: SourceFileListing) -> ValidationResult:
+def rule_context(rule: dict[str, Any]) -> dict[str, Any]:
+    """Identity fields copied onto every result so the log row is traceable."""
+    return {
+        "VALIDATION_STAGE": rule.get("VALIDATION_STAGE"),
+        "VALIDATION_TYPE": rule.get("VALIDATION_TYPE"),
+        "VALIDATION_ID": rule.get("VALIDATION_ID"),
+        "OBJECT_ID": rule.get("OBJECT_ID"),
+        "SOURCE_NAME": rule.get("SOURCE_NAME"),
+        "SOURCE_DB": rule.get("SOURCE_DB"),
+        "SOURCE_S3_PATH": rule.get("SOURCE_S3_PATH"),
+        "COLUMN_NAME": rule.get("COLUMN_NAME"),
+    }
+
+
+def error_message_result(message: str, rule: dict[str, Any]) -> ValidationResult:
+    """An ERROR result that did not come from an exception."""
+    return ValidationResult(
+        VALIDATION_STATUS_ERROR, None, None, message, rule_context(rule)
+    )
+
+
+def execute_source_file_freshness(
+    rule: dict[str, Any], listings: dict[str, Any]
+) -> ValidationResult:
     """
-    One FILE_FRESHNESS rule. Configuration that cannot be checked (not an S3
-    source, no path, bad max_age_hours) is ERROR. An S3 or parameter failure
-    is ERROR as well. A completed comparison is SUCCESS or FAILED.
+    Compare the newest source file's last-modified time with max_age_hours
+    from this rule's VALIDATION_PARAMS. The prefix is OBJECT_CONFIG.SOURCE_S3_PATH.
     """
-    source_db = (rule.get("SOURCE_DB") or "").strip().upper()
+    source_db = str(rule.get("SOURCE_DB") or "").strip().upper()
     source_path = rule.get("SOURCE_S3_PATH")
     if source_db != S3_SOURCE_DB:
-        return ValidationResult(
-            VALIDATION_STATUS_ERROR,
-            None,
-            None,
-            f"{FILE_FRESHNESS_TYPE} applies to {S3_SOURCE_DB} sources only; "
-            f"JOB_ID={rule['JOB_ID']} SOURCE_DB={rule.get('SOURCE_DB')!r}.",
-            {"SOURCE_DB": rule.get("SOURCE_DB"), "SOURCE_S3_PATH": source_path},
+        return error_message_result(
+            f"{SOURCE_FILE_FRESHNESS_TYPE} needs JOB_CONFIG.SOURCE_DB = "
+            f"{S3_SOURCE_DB!r} so the file prefix can be read. "
+            f"OBJECT_ID={rule.get('OBJECT_ID')} SOURCE_DB={rule.get('SOURCE_DB')!r}.",
+            rule,
         )
     if not isinstance(source_path, str) or not source_path.strip():
-        return ValidationResult(
-            VALIDATION_STATUS_ERROR,
-            None,
-            None,
-            f"OBJECT_ID={rule['OBJECT_ID']} has no SOURCE_S3_PATH.",
-            {"SOURCE_S3_PATH": source_path},
+        return error_message_result(
+            f"OBJECT_ID={rule.get('OBJECT_ID')} has no OBJECT_CONFIG.SOURCE_S3_PATH, "
+            "so the source file location is not in metadata.",
+            rule,
         )
 
-    params = parse_validation_params(rule["VALIDATION_PARAMS"])
-    max_age_hours = parse_max_age_hours(params)
-    files = listing.load()
-    return assess_file_freshness(files, max_age_hours, RUN_START, source_path.strip())
+    path = source_path.strip()
+    listing = listings.get(path)
+    if listing is None:
+        listing = SourceFileListing(path)
+        listings[path] = listing
+    max_age_hours = parse_max_age_hours(rule["VALIDATION_PARAMS"])
+    result = assess_file_freshness(
+        listing.load(), max_age_hours, RUN_START, path
+    )
+    result.details.update(rule_context(rule))
+    return result
+
+
+# VALIDATION_TYPE from metadata selects the function. Adding a source does not
+# add an entry. Adding a new PRE_INGESTION check does.
+VALIDATION_HANDLERS: dict[str, Callable[[dict[str, Any], dict[str, Any]], ValidationResult]] = {
+    SOURCE_FILE_FRESHNESS_TYPE: execute_source_file_freshness,
+}
+
+
+def evaluate_rule(
+    rule: dict[str, Any], listings: dict[str, Any]
+) -> tuple[ValidationResult | None, str | None]:
+    """
+    Decide one rule. Returns (result, None) to log and count, or (None, reason)
+    when the rule is not part of this load.
+    """
+    violation = pre_ingestion_metadata_violation(rule)
+    if violation:
+        return error_message_result(violation, rule), None
+    reason = skip_reason(rule)
+    if reason:
+        return None, reason
+    validation_type = str(rule.get("VALIDATION_TYPE") or "").strip()
+    handler = VALIDATION_HANDLERS.get(validation_type)
+    if handler is None:
+        known = ", ".join(sorted(VALIDATION_HANDLERS)) or "(none)"
+        return error_message_result(
+            f"VALIDATION_TYPE {validation_type!r} has no PRE_INGESTION handler. "
+            f"Handlers exist for: {known}.",
+            rule,
+        ), None
+    return handler(rule, listings), None
 
 
 # =============================================================================
@@ -1104,11 +1223,16 @@ def build_error_result(exc: Exception, source_path: str | None) -> ValidationRes
     )
 
 
-def execute_rule(rule: dict[str, Any], listing: SourceFileListing) -> ValidationResult:
-    """Runs one rule with STARTED -> final-status logging and returns its result."""
+def execute_rule(
+    rule: dict[str, Any], listings: dict[str, Any]
+) -> ValidationResult | None:
+    """
+    Runs one rule with STARTED -> final-status logging. Returns None when the
+    rule is not part of this load. Any returned non-SUCCESS stops ingestion.
+    """
     start_time = utc_now()
-    set_log_context(JOB_ID=rule["JOB_ID"], object_id=rule["OBJECT_ID"])
-    set_log_context(validation_id=rule["VALIDATION_ID"])
+    set_log_context(JOB_ID=rule.get("JOB_ID"), object_id=rule.get("OBJECT_ID"))
+    set_log_context(validation_id=rule.get("VALIDATION_ID"))
     try:
         try:
             # Parsed before the STARTED row so EFFECTIVE_PARAMS stores the
@@ -1116,10 +1240,24 @@ def execute_rule(rule: dict[str, Any], listing: SourceFileListing) -> Validation
             rule["VALIDATION_PARAMS"] = parse_validation_params(
                 rule.get("VALIDATION_PARAMS")
             )
-            prepared: ValidationResult | None = None
-        except Exception as exc:  # noqa: BLE001 -- bad JSON is this rule's ERROR
-            rule["VALIDATION_PARAMS"] = {}
-            prepared = build_error_result(exc, rule.get("SOURCE_S3_PATH"))
+            result, reason = evaluate_rule(rule, listings)
+        except Exception as exc:  # noqa: BLE001 -- bad parameters or S3 are ERROR
+            if not isinstance(rule.get("VALIDATION_PARAMS"), dict):
+                rule["VALIDATION_PARAMS"] = {}
+            log_validation.exception("PRE_INGESTION rule raised.")
+            result = build_error_result(exc, rule.get("SOURCE_S3_PATH"))
+            result.details.update(rule_context(rule))
+            reason = None
+
+        if result is None:
+            log_validation.info(
+                "Skipping VALIDATION_ID=%s OBJECT_ID=%s SOURCE_NAME=%s: %s",
+                rule.get("VALIDATION_ID"),
+                rule.get("OBJECT_ID"),
+                rule.get("SOURCE_NAME"),
+                reason,
+            )
+            return None
 
         validation_log_id = run_guarded(
             "write STARTED validation log",
@@ -1127,27 +1265,19 @@ def execute_rule(rule: dict[str, Any], listing: SourceFileListing) -> Validation
             rule,
             start_time,
         )
-        if prepared is not None:
-            result = prepared
-        else:
-            try:
-                result = check_rule(rule, listing)
-            except Exception as exc:
-                log_validation.exception("File freshness check raised.")
-                result = build_error_result(exc, rule.get("SOURCE_S3_PATH"))
-
         end_time = utc_now()
         record_validation_outcome(
             validation_log_id, rule, result, start_time, end_time
         )
         log_execution_outcome(
             log_validation,
-            "File freshness",
+            "PRE_INGESTION",
             result.status,
             start_time,
             end_time,
+            TYPE=rule.get("VALIDATION_TYPE"),
             OBJECT=rule.get("SOURCE_OBJECT_NAME"),
-            IS_CRITICAL=rule["IS_CRITICAL"],
+            SOURCE=rule.get("SOURCE_NAME"),
             EXPECTED=result.expected_value,
             ACTUAL=result.actual_value,
         )
@@ -1156,38 +1286,36 @@ def execute_rule(rule: dict[str, Any], listing: SourceFileListing) -> Validation
         clear_log_context("validation_id", "object_id", "JOB_ID")
 
 
-def execute_file_freshness_run(source_names: Sequence[str]) -> None:
+def execute_pre_ingestion_run(source_names: Sequence[str]) -> None:
     """
-    Checks every FILE_FRESHNESS rule of the requested sources. Rules that share
-    a SOURCE_S3_PATH share one listing. Raises once, after the last rule, when
-    any critical rule did not pass.
+    Runs every applicable PRE_INGESTION rule. Raises once, after the last rule,
+    when any rule did not pass. Every PRE_INGESTION rule is critical, so a
+    FAILED or ERROR result stops ingestion.
     """
-    rules = fetch_file_freshness_rules(source_names)
+    rules = fetch_pre_ingestion_rules(source_names)
     if not rules:
         log_validation.warning(
-            "No active %s rule matched SOURCE_NAME(s)=%s; ingestion is not blocked.",
-            FILE_FRESHNESS_TYPE,
+            "No active %s rule matched SOURCE_NAME(s)=%s. Ingestion is not blocked.",
+            PRE_INGESTION_STAGE,
             list(source_names),
         )
         return
 
-    listings: dict[str, SourceFileListing] = {}
-    critical_failures: list[str] = []
+    listings: dict[str, Any] = {}
+    failures: list[str] = []
     for rule in rules:
-        source_path = rule.get("SOURCE_S3_PATH")
-        cache_key = source_path.strip() if isinstance(source_path, str) else ""
-        listing = listings.setdefault(cache_key, SourceFileListing(cache_key))
-        result = execute_rule(rule, listing)
-        if result.status != VALIDATION_STATUS_SUCCESS and rule["IS_CRITICAL"]:
-            critical_failures.append(
-                f"OBJECT_ID={rule['OBJECT_ID']} VALIDATION_ID={rule['VALIDATION_ID']} "
-                f"{FILE_FRESHNESS_TYPE} {result.status}: {result.message}"
+        result = execute_rule(rule, listings)
+        if result is not None and result.status != VALIDATION_STATUS_SUCCESS:
+            failures.append(
+                f"SOURCE_NAME={rule.get('SOURCE_NAME')} OBJECT_ID={rule.get('OBJECT_ID')} "
+                f"VALIDATION_ID={rule.get('VALIDATION_ID')} "
+                f"{rule.get('VALIDATION_TYPE')} {result.status}: {result.message}"
             )
 
-    if critical_failures:
+    if failures:
         raise RuntimeError(
-            f"{len(critical_failures)} critical file-freshness check(s) did not pass: "
-            + " | ".join(critical_failures)
+            f"{len(failures)} PRE_INGESTION validation(s) did not pass: "
+            + " | ".join(failures)
         )
 
 
@@ -1235,13 +1363,13 @@ def start_file_freshness_run() -> None:
 
     set_log_context(run_id=generate_run_id())
     log_main.info(
-        "File freshness starting. JOB_NAME=%s SOURCE_NAME(s)=%s REFERENCE_TIME=%s",
+        "PRE_INGESTION validation starting. JOB_NAME=%s SOURCE_NAME(s)=%s REFERENCE_TIME=%s",
         job_arguments.job_name,
         job_arguments.source_names,
         RUN_START,
     )
     try:
-        execute_file_freshness_run(job_arguments.source_names)
+        execute_pre_ingestion_run(job_arguments.source_names)
     finally:
         glue_job.commit()
         close_snowflake_connection()
@@ -1256,11 +1384,11 @@ def main() -> None:
         start_file_freshness_run()
     except Exception:
         log_execution_outcome(
-            log_main, "File freshness run", "FAILED", RUN_START, utc_now()
+            log_main, "PRE_INGESTION run", "FAILED", RUN_START, utc_now()
         )
         raise
     log_execution_outcome(
-        log_main, "File freshness run", "SUCCESS", RUN_START, utc_now()
+        log_main, "PRE_INGESTION run", "SUCCESS", RUN_START, utc_now()
     )
 
 

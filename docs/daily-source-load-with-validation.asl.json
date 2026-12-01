@@ -211,7 +211,7 @@
     },
     "TriggerFileFreshnessJob": {
       "Type": "Task",
-      "Comment": "Runs before ingestion. Starts the file-freshness Glue job and waits for it. The job checks each FILE_FRESHNESS rule for this source: the newest source file under SOURCE_S3_PATH must have been modified within max_age_hours. It does not read file contents. SNOWFLAKE_CONNECTION is a default argument on that job, so only --SOURCE_NAME is passed. The job is not retried. If it is still running after 30 minutes this step gives up. A failure sends one email and does not start ingestion.",
+      "Comment": "Runs before ingestion. Starts the PRE_INGESTION Glue job and waits for it. That job reads active OBJECT_VALIDATION_CONFIG rows with VALIDATION_STAGE PRE_INGESTION for this source. SOURCE_FILE_FRESHNESS compares the newest file under OBJECT_CONFIG.SOURCE_S3_PATH with max_age_hours from VALIDATION_PARAMS. SNOWFLAKE_CONNECTION is a default argument on that job, so only --SOURCE_NAME is passed. The job is not retried. If it is still running after 30 minutes this step gives up. A failure sends one email and does not start ingestion.",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
         "JobName.$": "$.fileFreshnessGlueJobName",
@@ -270,7 +270,7 @@
     },
     "GetFailedFileFreshnessRules": {
       "Type": "Task",
-      "Comment": "After a failed file-freshness job, lists the FILE_FRESHNESS rules of this source that ended FAILED or ERROR in OBJECT_VALIDATION_LOG during this run. Those rows have no JOB_LOG_ID, because ingestion has not started. Up to 50 rules are shown.",
+      "Comment": "After a failed PRE_INGESTION job, lists the rules of this source that ended FAILED or ERROR in OBJECT_VALIDATION_LOG during this run. Those rows have no JOB_LOG_ID, because ingestion has not started. Up to 50 rules are shown.",
       "Resource": "arn:aws:states:::http:invoke",
       "Parameters": {
         "ApiEndpoint.$": "$sfApiEndpoint",
