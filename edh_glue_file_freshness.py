@@ -15,9 +15,12 @@ threshold. Those come from Snowflake:
     JOB_CONFIG                 which job owns the object (read)
     OBJECT_VALIDATION_LOG      one row per rule execution (written)
 
-The file location for SOURCE_FILE_FRESHNESS is OBJECT_CONFIG.SOURCE_S3_PATH,
-joined on OBJECT_ID. There is no separate path column on the validation row.
-If that path is missing, the rule is ERROR and ingestion does not start.
+SOURCE_FILE_FRESHNESS checks a source file only when the object's job reads
+files. JOB_CONFIG.SOURCE_DB is that reader, the same column ingestion branches
+on. S3 reads OBJECT_CONFIG.SOURCE_S3_PATH. SNOWFLAKE, ORACLE, SQLSERVER and
+NEON_POSTGRESQL read SOURCE_QUERY and have no source file. A query reader is
+ERROR for this check even when SOURCE_S3_PATH is filled in, because ingestion
+will not open that prefix. The path is not taken from the validation row.
 
 PRE_INGESTION rules are always critical. A row with IS_CRITICAL other than
 TRUE, or with COLUMN_NAME set, is rejected and fails the run. This job does
@@ -897,7 +900,7 @@ def fetch_pre_ingestion_rules(source_names: Sequence[str]) -> list[dict[str, Any
                O.IS_ACTIVE AS OBJECT_IS_ACTIVE,
                O.SOURCE_S3_PATH, O.SOURCE_OBJECT_NAME,
                J.JOB_ID, J.JOB_TYPE, J.IS_ACTIVE AS JOB_IS_ACTIVE,
-               J.JOB_FREQUENCY, J.SOURCE_DB
+               J.JOB_FREQUENCY, J.SOURCE_DB, J.SOURCE_NAME AS JOB_SOURCE_NAME
         FROM {VALIDATION_CONFIG_TABLE} V
         LEFT JOIN {OBJECT_CONFIG_TABLE} O ON O.OBJECT_ID = V.OBJECT_ID
         LEFT JOIN {JOB_CONFIG_TABLE} J ON J.JOB_ID = O.JOB_ID
@@ -953,6 +956,14 @@ def pre_ingestion_metadata_violation(rule: dict[str, Any]) -> str | None:
         return (
             f"OBJECT_ID={rule.get('OBJECT_ID')} has no OBJECT_CONFIG row, so the source "
             "file location cannot be read from metadata."
+        )
+    job_source = str(rule.get("JOB_SOURCE_NAME") or "").strip().upper()
+    validation_source = str(rule.get("SOURCE_NAME") or "").strip().upper()
+    if job_source and validation_source and job_source != validation_source:
+        return (
+            f"VALIDATION_ID={rule.get('VALIDATION_ID')} SOURCE_NAME={rule.get('SOURCE_NAME')!r} "
+            f"joined to JOB_ID={rule.get('JOB_ID')} SOURCE_NAME={rule.get('JOB_SOURCE_NAME')!r}. "
+            "The validation row and the object's job belong to different sources."
         )
     return None
 
@@ -1139,30 +1150,57 @@ def error_message_result(message: str, rule: dict[str, Any]) -> ValidationResult
     )
 
 
+def source_file_reader_problem(rule: dict[str, Any]) -> str | None:
+    """
+    Why this object has no source file to check. None when the job's reader is
+    S3 and OBJECT_CONFIG.SOURCE_S3_PATH is set.
+
+    JOB_CONFIG.SOURCE_DB is the reader ingestion uses. S3 reads the prefix.
+    Every other reader reads SOURCE_QUERY and never opens SOURCE_S3_PATH, so a
+    filled-in path does not make the object a file source.
+    """
+    source_db = str(rule.get("SOURCE_DB") or "").strip().upper()
+    source_path = rule.get("SOURCE_S3_PATH")
+    has_path = isinstance(source_path, str) and bool(source_path.strip())
+    if source_db == S3_SOURCE_DB:
+        if has_path:
+            return None
+        return (
+            f"OBJECT_ID={rule.get('OBJECT_ID')} JOB_ID={rule.get('JOB_ID')} "
+            f"reads files (JOB_CONFIG.SOURCE_DB = {S3_SOURCE_DB!r}) but "
+            "OBJECT_CONFIG.SOURCE_S3_PATH is empty, so the file prefix is not in metadata."
+        )
+    shown = source_db or "(blank)"
+    if has_path:
+        path_text = (
+            f"OBJECT_CONFIG.SOURCE_S3_PATH is {source_path.strip()!r}. "
+            "Ingestion does not read that prefix for this reader."
+        )
+    else:
+        path_text = "OBJECT_CONFIG.SOURCE_S3_PATH is empty."
+    return (
+        f"OBJECT_ID={rule.get('OBJECT_ID')} JOB_ID={rule.get('JOB_ID')} "
+        f"is read with JOB_CONFIG.SOURCE_DB = {shown!r}. "
+        "That column selects the ingestion reader. "
+        f"{S3_SOURCE_DB!r} reads the files under OBJECT_CONFIG.SOURCE_S3_PATH. "
+        "Any other value reads SOURCE_QUERY and has no source file to check. "
+        f"{path_text}"
+    )
+
+
 def execute_source_file_freshness(
     rule: dict[str, Any], listings: dict[str, Any]
 ) -> ValidationResult:
     """
     Compare the newest source file's last-modified time with max_age_hours
-    from this rule's VALIDATION_PARAMS. The prefix is OBJECT_CONFIG.SOURCE_S3_PATH.
+    from this rule's VALIDATION_PARAMS. The prefix is OBJECT_CONFIG.SOURCE_S3_PATH,
+    and only a job whose SOURCE_DB is S3 reads that prefix.
     """
-    source_db = str(rule.get("SOURCE_DB") or "").strip().upper()
-    source_path = rule.get("SOURCE_S3_PATH")
-    if source_db != S3_SOURCE_DB:
-        return error_message_result(
-            f"{SOURCE_FILE_FRESHNESS_TYPE} needs JOB_CONFIG.SOURCE_DB = "
-            f"{S3_SOURCE_DB!r} so the file prefix can be read. "
-            f"OBJECT_ID={rule.get('OBJECT_ID')} SOURCE_DB={rule.get('SOURCE_DB')!r}.",
-            rule,
-        )
-    if not isinstance(source_path, str) or not source_path.strip():
-        return error_message_result(
-            f"OBJECT_ID={rule.get('OBJECT_ID')} has no OBJECT_CONFIG.SOURCE_S3_PATH, "
-            "so the source file location is not in metadata.",
-            rule,
-        )
+    problem = source_file_reader_problem(rule)
+    if problem:
+        return error_message_result(problem, rule)
 
-    path = source_path.strip()
+    path = rule["SOURCE_S3_PATH"].strip()
     listing = listings.get(path)
     if listing is None:
         listing = SourceFileListing(path)
@@ -1182,6 +1220,54 @@ VALIDATION_HANDLERS: dict[str, Callable[[dict[str, Any], dict[str, Any]], Valida
 }
 
 
+def active_glue_object(row: dict[str, Any]) -> bool:
+    """True when this joined row is an active object on an active GLUE job."""
+    return (
+        row.get("CONFIG_OBJECT_ID") is not None
+        and flag_is_true(row.get("OBJECT_IS_ACTIVE"))
+        and row.get("JOB_ID") is not None
+        and flag_is_true(row.get("JOB_IS_ACTIVE"))
+        and str(row.get("JOB_TYPE") or "").strip().upper() == GLUE_JOB_TYPE
+    )
+
+
+def resolve_joined_rows(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    One validation id must match one object and one job. Extra inactive object
+    rows are ignored. Two active GLUE jobs for the same validation are kept as
+    one row marked ambiguous, so the check does not run against a guessed job.
+    """
+    grouped: dict[Any, list[dict[str, Any]]] = {}
+    order: list[Any] = []
+    for row in rows:
+        key = row.get("VALIDATION_ID")
+        if key not in grouped:
+            order.append(key)
+            grouped[key] = []
+        grouped[key].append(row)
+
+    resolved: list[dict[str, Any]] = []
+    for key in order:
+        group = grouped[key]
+        active = [row for row in group if active_glue_object(row)]
+        if len(active) > 1:
+            chosen = dict(active[0])
+            chosen["_JOIN_AMBIGUOUS"] = True
+            chosen["_JOIN_MATCHES"] = [
+                {
+                    "JOB_ID": row.get("JOB_ID"),
+                    "SOURCE_DB": row.get("SOURCE_DB"),
+                    "SOURCE_S3_PATH": row.get("SOURCE_S3_PATH"),
+                    "JOB_SOURCE_NAME": row.get("JOB_SOURCE_NAME"),
+                }
+                for row in active
+            ]
+            resolved.append(chosen)
+            continue
+        resolved.append(active[0] if active else group[0])
+    return resolved
+
+
 def evaluate_rule(
     rule: dict[str, Any], listings: dict[str, Any]
 ) -> tuple[ValidationResult | None, str | None]:
@@ -1189,6 +1275,14 @@ def evaluate_rule(
     Decide one rule. Returns (result, None) to log and count, or (None, reason)
     when the rule is not part of this load.
     """
+    if rule.get("_JOIN_AMBIGUOUS"):
+        return error_message_result(
+            f"VALIDATION_ID={rule.get('VALIDATION_ID')} OBJECT_ID={rule.get('OBJECT_ID')} "
+            f"joined to {len(rule.get('_JOIN_MATCHES') or [])} active jobs. "
+            "One validation must match one object and one job. "
+            f"Matches: {rule.get('_JOIN_MATCHES')}.",
+            rule,
+        ), None
     violation = pre_ingestion_metadata_violation(rule)
     if violation:
         return error_message_result(violation, rule), None
@@ -1292,7 +1386,7 @@ def execute_pre_ingestion_run(source_names: Sequence[str]) -> None:
     when any rule did not pass. Every PRE_INGESTION rule is critical, so a
     FAILED or ERROR result stops ingestion.
     """
-    rules = fetch_pre_ingestion_rules(source_names)
+    rules = resolve_joined_rows(fetch_pre_ingestion_rules(source_names))
     if not rules:
         log_validation.warning(
             "No active %s rule matched SOURCE_NAME(s)=%s. Ingestion is not blocked.",

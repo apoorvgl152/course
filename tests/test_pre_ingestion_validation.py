@@ -240,11 +240,41 @@ def test_missing_source_file_fails() -> None:
 
 def test_missing_path_and_non_s3_source_are_errors() -> None:
     missing = ff.execute_source_file_freshness(rule(SOURCE_S3_PATH=None), {})
-    other = ff.execute_source_file_freshness(rule(SOURCE_DB="ORACLE"), {})
+    other = ff.execute_source_file_freshness(rule(SOURCE_DB="ORACLE", SOURCE_S3_PATH=PATH_A), {})
     check(missing.status == ff.VALIDATION_STATUS_ERROR, "no path is an error")
-    check("SOURCE_S3_PATH" in missing.message, missing.message)
-    check(other.status == ff.VALIDATION_STATUS_ERROR, "a non-S3 source is an error")
-    check("ORACLE" in other.message, other.message)
+    check("SOURCE_S3_PATH is empty" in missing.message, missing.message)
+    check(other.status == ff.VALIDATION_STATUS_ERROR, "a query reader is an error")
+    check("ORACLE" in other.message and "SOURCE_QUERY" in other.message, other.message)
+    check(PATH_A in other.message, "the unused path is named in the error")
+
+
+def test_query_reader_with_a_path_does_not_list_s3() -> None:
+    """
+    The reported row shape: object 00010001, validation 0001000104, reader
+    SNOWFLAKE, and a populated SOURCE_S3_PATH. Ingestion reads SOURCE_QUERY
+    for that reader and does not open the prefix, so the check is ERROR and
+    does not call S3. The ids are the failing row, not values the job defaults to.
+    """
+    ff.RUN_START = REFERENCE
+    listing = Listing([file_at("s3://landing/acct/file.dat", REFERENCE - timedelta(hours=1))])
+    path = "s3://landing/acct/"
+    result = ff.execute_source_file_freshness(
+        rule(
+            VALIDATION_ID="0001000104",
+            OBJECT_ID="00010001",
+            SOURCE_NAME="FISERV",
+            SOURCE_DB="SNOWFLAKE",
+            SOURCE_S3_PATH=path,
+            JOB_SOURCE_NAME="FISERV",
+            VALIDATION_PARAMS={"max_age_hours": 24},
+        ),
+        {path: listing},
+    )
+    check(result.status == ff.VALIDATION_STATUS_ERROR, result.message)
+    check("SNOWFLAKE" in result.message, result.message)
+    check("SOURCE_QUERY" in result.message, result.message)
+    check(path in result.message, result.message)
+    check(listing.calls == 0, "a query reader must not list S3")
 
 
 def test_multiple_objects_and_a_shared_listing() -> None:
@@ -330,6 +360,7 @@ def test_multiple_sources_are_parameters() -> None:
         "VALIDATION_STAGE",
         "SOURCE_S3_PATH",
         "SOURCE_DB",
+        "JOB_SOURCE_NAME",
     ):
         check(column in query, f"missing {column}")
 
@@ -436,6 +467,51 @@ def test_critical_failure_prevents_ingestion() -> None:
         ff.execute_rule = original
 
 
+def test_duplicate_active_jobs_are_one_error() -> None:
+    """Two active GLUE jobs for one validation are not guessed between."""
+    ff.RUN_START = REFERENCE
+    path = PATH_A
+    listing = Listing([file_at("s3://landing-a/a", REFERENCE - timedelta(minutes=5))])
+    snowflake_job = rule(
+        VALIDATION_ID="0001000104",
+        OBJECT_ID="00010001",
+        JOB_ID="J-SNOW",
+        SOURCE_DB="SNOWFLAKE",
+        SOURCE_S3_PATH=path,
+        JOB_SOURCE_NAME="SOURCE_A",
+    )
+    file_job = rule(
+        VALIDATION_ID="0001000104",
+        OBJECT_ID="00010001",
+        JOB_ID="J-S3",
+        SOURCE_DB=ff.S3_SOURCE_DB,
+        SOURCE_S3_PATH=path,
+        JOB_SOURCE_NAME="SOURCE_A",
+    )
+    logged = []
+    ff.fetch_pre_ingestion_rules = lambda names: [snowflake_job, file_job]
+    ff.insert_validation_log_started = lambda one_rule, start: 1
+    ff.record_validation_outcome = lambda *args: logged.append(args[2].status)
+    try:
+        ff.execute_pre_ingestion_run(["SOURCE_A"])
+    except RuntimeError as exc:
+        check("2 active jobs" in str(exc), str(exc))
+        check("J-SNOW" in str(exc) and "J-S3" in str(exc), str(exc))
+    else:
+        raise AssertionError("an ambiguous job join must stop ingestion")
+    check(logged == [ff.VALIDATION_STATUS_ERROR], logged)
+    check(listing.calls == 0, "an ambiguous join must not list S3")
+
+
+def test_source_name_mismatch_is_invalid_metadata() -> None:
+    result, reason = ff.evaluate_rule(
+        rule(SOURCE_NAME="SOURCE_A", JOB_SOURCE_NAME="OTHER"), {}
+    )
+    check(reason is None, reason)
+    check(result is not None and result.status == ff.VALIDATION_STATUS_ERROR, result)
+    check("different sources" in result.message, result.message)
+
+
 def test_frequency_mismatch_is_skipped() -> None:
     result, reason = ff.evaluate_rule(
         rule(RUN_FREQUENCY="WEEKLY", JOB_FREQUENCY="DAILY"), {}
@@ -469,6 +545,7 @@ def main() -> None:
         test_exact_threshold_passes_and_one_second_over_fails,
         test_missing_source_file_fails,
         test_missing_path_and_non_s3_source_are_errors,
+        test_query_reader_with_a_path_does_not_list_s3,
         test_multiple_objects_and_a_shared_listing,
         test_multiple_sources_are_parameters,
         test_inactive_object_is_skipped_and_inactive_rules_are_not_selected,
@@ -476,6 +553,8 @@ def main() -> None:
         test_invalid_metadata_fails_the_run,
         test_snowflake_connection_failure_stops_the_job,
         test_critical_failure_prevents_ingestion,
+        test_duplicate_active_jobs_are_one_error,
+        test_source_name_mismatch_is_invalid_metadata,
         test_frequency_mismatch_is_skipped,
         test_script_has_no_business_literals,
     ]
