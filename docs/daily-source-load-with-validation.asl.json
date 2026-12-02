@@ -1,5 +1,5 @@
 {
-  "Comment": "Daily load of one source into Snowflake. Triggered by EventBridge with SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask (DATABASE.SCHEMA.TASK). The run checks the request, checks that the source files are fresh, runs the Glue ingestion job, then runs the Glue validation job once for every ingestion job of this run. It starts the Snowflake root task only when every validation passed, and waits up to 30 minutes for the task chain to finish. Success is declared only after a final check finds no failed data item for the source. Any failure sends one email and ends the run with a result name that says which part failed. Environment values (Snowflake connection, endpoint, warehouse, emergency contact) are deployment placeholders filled in at deploy time. The whole run is capped at four hours. SNOWFLAKE_CONNECTION is a default argument on the Glue jobs. This state machine passes SOURCE_NAME to file freshness and ingestion, and JOB_ID_PARAM plus JOB_LOG_ID_PARAM to validation.",
+  "Comment": "Daily load of one source into Snowflake. Triggered by EventBridge with SOURCE_NAME, glueJobName, fileFreshnessGlueJobName, validationGlueJobName and rootTask (DATABASE.SCHEMA.TASK). The run checks the request, checks that the source files are fresh, runs the Glue ingestion job, then runs the Glue validation job once for every ingestion job of this run. It starts the Snowflake root task only when every validation passed, and waits up to 30 minutes for the task chain to finish. Success is declared only after a final check finds no failed data item for the source. Any failure sends one email and ends the run with a result name that says which part failed. Environment values (Snowflake connection, endpoint, warehouse, emergency contact) are deployment placeholders filled in at deploy time. The whole run is capped at four hours. SNOWFLAKE_CONNECTION is a default argument on the Glue jobs. This state machine passes SOURCE_NAME to file freshness and ingestion, and JOB_ID_PARAM plus JOB_LOG_ID_PARAM to validation. This is a Standard workflow (synchronous Glue jobs, waits, and a four-hour limit). Deploy it as STANDARD. Express workflows cannot be redriven. A request with no executionMode, or executionMode FULL, runs file freshness, ingestion, validation, and the Snowflake root task, unchanged. executionMode RESUME reads JOB_LOG, OBJECT_VALIDATION_LOG and EDH_TASK_DAG_LOG and starts at the failed stage, so a successful Glue load is not run again. executionMode SINGLE_STEP plus startStep runs the matching metadata stage. runDownstream false stops before the next stage. startStep is matched to JOB_CONFIG.LAYER, JOB_CONFIG.JOB_NAME, or a task name in EDH_TASK_DAG_LOG. It is not a fixed list of layer names. Native Redrive restarts the unsuccessful state. The work states catch errors so one email can be sent and the execution then ends at a Fail state. Redrive of that execution re-enters the Fail state. Resume a caught failure with a new execution whose executionMode is RESUME.",
   "StartAt": "InitializeConstants",
   "TimeoutSeconds": 14400,
   "States": {
@@ -27,7 +27,8 @@
         "sqlBoundedRecipients": ", BOUNDED AS (SELECT RECIPIENT FROM RECIPIENTS QUALIFY ROW_NUMBER() OVER (ORDER BY RECIPIENT) <= 50) SELECT LISTAGG(RECIPIENT, ',') WITHIN GROUP (ORDER BY RECIPIENT) AS RECIPIENTS FROM BOUNDED",
         "sqlTaskLayerCase": "CASE WHEN UPPER(LAYER_KEY) LIKE '%GOLD%' THEN 'GOLD' WHEN UPPER(LAYER_KEY) LIKE '%SILVER%' THEN 'SILVER' WHEN UPPER(LAYER_KEY) LIKE '%BRONZE%' THEN 'BRONZE' ELSE NULL END",
         "sqlBoundedFailedTasks": ", TASK_ROWS AS (SELECT RN, LAYER, REPLACE(REPLACE(REPLACE(COALESCE(TO_VARCHAR(TASK_NAME), '(unknown task)'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;') AS TASK_TXT, REPLACE(REPLACE(REPLACE(COALESCE(TO_VARCHAR(STATE), '(unknown)'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;') AS STATE_TXT, REPLACE(REPLACE(REPLACE(LEFT(COALESCE(TO_VARCHAR(ERROR_MESSAGE), '(no error message)'), 500), '&', '&amp;'), '<', '&lt;'), '>', '&gt;') AS ERROR_TXT FROM FAILED WHERE RN BETWEEN 2 AND 21)",
-        "sqlFailedTaskRowsHtml": "COALESCE((SELECT LISTAGG('<tr style=\"background-color:#ffe6e6;\"><td style=\"padding:8px;\">' || LAYER || '</td><td style=\"padding:8px;\">' || TASK_TXT || '</td><td style=\"padding:8px;\">' || STATE_TXT || '</td><td style=\"padding:8px;\">' || ERROR_TXT || '</td></tr>', '') WITHIN GROUP (ORDER BY RN) FROM TASK_ROWS), '') || CASE WHEN (SELECT COUNT(*) FROM FAILED) > 21 THEN '<tr><td colspan=\"4\" style=\"padding:8px;text-align:center;font-style:italic;\">' || TO_VARCHAR((SELECT COUNT(*) FROM FAILED) - 21) || ' more failed task(s) not shown -- query EDH_TASK_DAG_LOG directly for the full list.</td></tr>' ELSE '' END AS FAILED_TASK_ROWS"
+        "sqlFailedTaskRowsHtml": "COALESCE((SELECT LISTAGG('<tr style=\"background-color:#ffe6e6;\"><td style=\"padding:8px;\">' || LAYER || '</td><td style=\"padding:8px;\">' || TASK_TXT || '</td><td style=\"padding:8px;\">' || STATE_TXT || '</td><td style=\"padding:8px;\">' || ERROR_TXT || '</td></tr>', '') WITHIN GROUP (ORDER BY RN) FROM TASK_ROWS), '') || CASE WHEN (SELECT COUNT(*) FROM FAILED) > 21 THEN '<tr><td colspan=\"4\" style=\"padding:8px;text-align:center;font-style:italic;\">' || TO_VARCHAR((SELECT COUNT(*) FROM FAILED) - 21) || ' more failed task(s) not shown -- query EDH_TASK_DAG_LOG directly for the full list.</td></tr>' ELSE '' END AS FAILED_TASK_ROWS",
+        "recoveryPolls": 0
       },
       "Next": "ValidateExecutionInput"
     },
@@ -207,7 +208,7 @@
         "taskName.$": "States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 2)",
         "metadataSchema.$": "States.Format('{}.{}', States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 0), States.ArrayGetItem(States.StringSplit($.rootTask, '.'), 1))"
       },
-      "Next": "TriggerFileFreshnessJob"
+      "Next": "RouteExecutionRequest"
     },
     "TriggerFileFreshnessJob": {
       "Type": "Task",
@@ -230,7 +231,7 @@
           "Next": "ValidateFileFreshnessErrorCause"
         }
       ],
-      "Next": "TriggerGlueJob"
+      "Next": "ContinueAfterFileFreshness"
     },
     "ValidateFileFreshnessErrorCause": {
       "Type": "Choice",
@@ -601,7 +602,7 @@
       "Choices": [
         {
           "Condition": "{% $states.input.ValidationSummary.failedCount = 0 and $states.input.ValidationSummary.totalCount >= 1 %}",
-          "Next": "InvokeSnowflakeRootTask"
+          "Next": "ContinueAfterValidation"
         }
       ],
       "Default": "GetFailedValidationRules"
@@ -1913,6 +1914,506 @@
       "Comment": "Ends the run because the Snowflake load failed or is incomplete and no bronze, silver or gold layer could be named: a failed root task, a task whose name shows no layer, or a success that could not be verified.",
       "Error": "SnowflakeLoadFailed",
       "Cause": "Snowflake load failed (root task failure, unrecognised layer, or unverifiable success). Check the failure email and EDH_TASK_DAG_LOG, JOB_LOG and OBJECT_LOG for details."
+    },
+    "RouteExecutionRequest": {
+      "Type": "Choice",
+      "Comment": "A missing executionMode, or FULL, keeps the existing end-to-end run. RESUME and SINGLE_STEP ask metadata which stage to start at.",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.executionMode",
+              "IsPresent": true
+            },
+            {
+              "Not": {
+                "Variable": "$.executionMode",
+                "StringEquals": "FULL"
+              }
+            }
+          ],
+          "Next": "ValidateRecoveryInput"
+        }
+      ],
+      "Default": "AssignFullExecution"
+    },
+    "AssignFullExecution": {
+      "Type": "Pass",
+      "Comment": "Records a full run in the execution variables. The later gates see stopAfter NONE and follow the existing stage order.",
+      "Assign": {
+        "executionMode": "FULL",
+        "runDownstreamSql": "TRUE",
+        "startStep": "",
+        "stopAfter": "NONE",
+        "resumeTaskName": ""
+      },
+      "Next": "TriggerFileFreshnessJob"
+    },
+    "ValidateRecoveryInput": {
+      "Type": "Choice",
+      "Comment": "RESUME and SINGLE_STEP are the only recovery modes. SINGLE_STEP needs a startStep with no quote, semicolon or space, so it can be matched to metadata and cannot change the SQL.",
+      "Choices": [
+        {
+          "Not": {
+            "Or": [
+              {
+                "Variable": "$.executionMode",
+                "StringEquals": "RESUME"
+              },
+              {
+                "Variable": "$.executionMode",
+                "StringEquals": "SINGLE_STEP"
+              }
+            ]
+          },
+          "Next": "PrepareInvalidInputNotification"
+        },
+        {
+          "And": [
+            {
+              "Variable": "$.runDownstream",
+              "IsPresent": true
+            },
+            {
+              "Not": {
+                "Variable": "$.runDownstream",
+                "IsBoolean": true
+              }
+            }
+          ],
+          "Next": "PrepareInvalidInputNotification"
+        },
+        {
+          "And": [
+            {
+              "Variable": "$.executionMode",
+              "StringEquals": "SINGLE_STEP"
+            },
+            {
+              "Or": [
+                {
+                  "Variable": "$.startStep",
+                  "IsPresent": false
+                },
+                {
+                  "Not": {
+                    "Variable": "$.startStep",
+                    "IsString": true
+                  }
+                },
+                {
+                  "Variable": "$.startStep",
+                  "StringEquals": ""
+                },
+                {
+                  "Variable": "$.startStep",
+                  "StringMatches": "*'*"
+                },
+                {
+                  "Variable": "$.startStep",
+                  "StringMatches": "*\"*"
+                },
+                {
+                  "Variable": "$.startStep",
+                  "StringMatches": "*;*"
+                },
+                {
+                  "Variable": "$.startStep",
+                  "StringMatches": "* *"
+                }
+              ]
+            }
+          ],
+          "Next": "PrepareInvalidInputNotification"
+        },
+        {
+          "And": [
+            {
+              "Variable": "$.executionMode",
+              "StringEquals": "RESUME"
+            },
+            {
+              "Variable": "$.startStep",
+              "IsPresent": false
+            }
+          ],
+          "Next": "SetBlankStartStep"
+        }
+      ],
+      "Default": "CheckRecoveryStartStep"
+    },
+    "SetBlankStartStep": {
+      "Type": "Pass",
+      "Comment": "RESUME with no startStep uses the failed stage from metadata.",
+      "Result": "",
+      "ResultPath": "$.startStep",
+      "Next": "CheckRecoveryStartStep"
+    },
+    "CheckRecoveryStartStep": {
+      "Type": "Choice",
+      "QueryLanguage": "JSONata",
+      "Comment": "Rejects a backslash in startStep. A backslash inside a quoted SQL value can escape the quote.",
+      "Choices": [
+        {
+          "Condition": "{% $exists($states.input.startStep) and $contains($string($states.input.startStep), '\\\\') %}",
+          "Next": "PrepareInvalidInputNotification"
+        }
+      ],
+      "Default": "AssignRunDownstream"
+    },
+    "AssignRunDownstream": {
+      "Type": "Choice",
+      "Comment": "runDownstream defaults to true. false stops after the selected stage and its validation.",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.runDownstream",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.runDownstream",
+              "BooleanEquals": false
+            }
+          ],
+          "Next": "AssignRecoveryStop"
+        }
+      ],
+      "Default": "AssignRecoveryContinue"
+    },
+    "AssignRecoveryContinue": {
+      "Type": "Pass",
+      "Comment": "Records RESUME or SINGLE_STEP with downstream stages enabled.",
+      "Assign": {
+        "executionMode.$": "$.executionMode",
+        "startStep.$": "$.startStep",
+        "runDownstreamSql": "TRUE"
+      },
+      "Next": "LoadRecoveryPlan"
+    },
+    "AssignRecoveryStop": {
+      "Type": "Pass",
+      "Comment": "Records RESUME or SINGLE_STEP with downstream stages disabled.",
+      "Assign": {
+        "executionMode.$": "$.executionMode",
+        "startStep.$": "$.startStep",
+        "runDownstreamSql": "FALSE"
+      },
+      "Next": "LoadRecoveryPlan"
+    },
+    "LoadRecoveryPlan": {
+      "Type": "Task",
+      "Comment": "Asks metadata which stage to run. The answer comes from JOB_CONFIG, the latest JOB_LOG of each Glue job, OBJECT_VALIDATION_LOG, and the newest failed row in EDH_TASK_DAG_LOG. No layer name is written into this choice.",
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "$sfApiEndpoint",
+        "Method": "POST",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders",
+        "RequestBody": {
+          "statement.$": "States.Format('WITH REQ AS (   SELECT UPPER(TRIM(\\'{}\\')) AS SOURCE_NAME,          UPPER(TRIM(\\'{}\\')) AS EXECUTION_MODE,          NULLIF(UPPER(TRIM(\\'{}\\')), \\'\\') AS START_STEP,          \\'{}\\' AS RUN_DOWNSTREAM ), GLUE_JOB AS (   SELECT JC.JOB_ID,          NULLIF(UPPER(TRIM(JC.LAYER)), \\'\\') AS LAYER,          NULLIF(UPPER(TRIM(JC.JOB_NAME)), \\'\\') AS JOB_NAME   FROM {}.JOB_CONFIG JC   WHERE JC.IS_ACTIVE = TRUE     AND UPPER(TRIM(JC.JOB_TYPE)) = \\'GLUE\\'     AND UPPER(TRIM(JC.SOURCE_NAME)) = (SELECT SOURCE_NAME FROM REQ) ), LATEST_GLUE AS (   SELECT JL.JOB_LOG_ID, UPPER(TRIM(JL.STATUS)) AS STATUS   FROM {}.JOB_LOG JL   JOIN GLUE_JOB GJ ON GJ.JOB_ID = JL.JOB_ID   QUALIFY ROW_NUMBER() OVER (PARTITION BY JL.JOB_ID ORDER BY JL.START_TIME DESC, JL.JOB_LOG_ID DESC) = 1 ), GLUE_OK AS (   SELECT (SELECT COUNT(*) FROM GLUE_JOB) AS N_ALL,          (SELECT COUNT(*) FROM LATEST_GLUE WHERE STATUS = \\'SUCCESS\\') AS N_OK ), VAL_FAILED AS (   SELECT COUNT(*) AS N   FROM {}.OBJECT_VALIDATION_LOG VL   JOIN LATEST_GLUE LG ON LG.JOB_LOG_ID = VL.JOB_LOG_ID   WHERE UPPER(TRIM(VL.STATUS)) IN (\\'FAILED\\', \\'ERROR\\') ), TASK_MATCH AS (   SELECT CASE WHEN TASK_NAME LIKE \\'%.%.%\\' THEN TASK_NAME ELSE \\'{}\\' || \\'.\\' || TASK_NAME END AS TASK_NAME   FROM {}.EDH_TASK_DAG_LOG   WHERE UPPER(TRIM(TASK_NAME)) = (SELECT START_STEP FROM REQ)      OR UPPER(TRIM(ROOT_TASK_NAME)) = (SELECT START_STEP FROM REQ)   QUALIFY ROW_NUMBER() OVER (ORDER BY LOG_TIMESTAMP DESC) = 1 ), LAST_SUCCESS AS (   SELECT MAX(LOG_TIMESTAMP) AS TS   FROM {}.EDH_TASK_DAG_LOG   WHERE UPPER(TRIM(STATE)) IN (\\'SUCCESS\\', \\'SUCCEEDED\\', \\'COMPLETED\\')     AND (UPPER(TRIM(ROOT_TASK_NAME)) = UPPER(TRIM(\\'{}\\'))       OR UPPER(TRIM(TASK_NAME)) = UPPER(TRIM(\\'{}\\'))       OR UPPER(TRIM(ROOT_TASK_NAME)) = UPPER(TRIM(\\'{}\\'))) ), FAILED_TASK AS (   SELECT CASE WHEN TASK_NAME LIKE \\'%.%.%\\' THEN TASK_NAME ELSE \\'{}\\' || \\'.\\' || TASK_NAME END AS TASK_NAME   FROM {}.EDH_TASK_DAG_LOG   WHERE UPPER(TRIM(STATE)) IN (\\'FAILED\\', \\'FAILURE\\', \\'ERROR\\', \\'CANCELLED\\', \\'FAILED_AND_AUTO_SUSPENDED\\')     AND (UPPER(TRIM(ROOT_TASK_NAME)) = UPPER(TRIM(\\'{}\\'))       OR UPPER(TRIM(TASK_NAME)) = UPPER(TRIM(\\'{}\\'))       OR UPPER(TRIM(ROOT_TASK_NAME)) = UPPER(TRIM(\\'{}\\')))     AND LOG_TIMESTAMP > COALESCE((SELECT TS FROM LAST_SUCCESS), \\'1970-01-01\\'::TIMESTAMP_NTZ)   QUALIFY ROW_NUMBER() OVER (ORDER BY LOG_TIMESTAMP ASC) = 1 ), GLUE_STEP AS (   SELECT COUNT(*) AS N FROM GLUE_JOB   WHERE LAYER = (SELECT START_STEP FROM REQ) OR JOB_NAME = (SELECT START_STEP FROM REQ) ) SELECT CASE     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT START_STEP FROM REQ) IS NULL THEN \\'REJECTED\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT START_STEP FROM REQ) = \\'FILE_FRESHNESS\\' THEN \\'FILE_FRESHNESS\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND ((SELECT START_STEP FROM REQ) IN (\\'INGESTION\\', \\'VALIDATION\\') OR (SELECT N FROM GLUE_STEP) > 0) THEN \\'INGESTION\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT TASK_NAME FROM TASK_MATCH) IS NOT NULL AND (SELECT RUN_DOWNSTREAM FROM REQ) = \\'FALSE\\' THEN \\'REJECTED\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT TASK_NAME FROM TASK_MATCH) IS NOT NULL THEN \\'SNOWFLAKE_TASK\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' THEN \\'REJECTED\\'     WHEN (SELECT N_ALL FROM GLUE_OK) = 0 OR (SELECT N_OK FROM GLUE_OK) < (SELECT N_ALL FROM GLUE_OK) THEN \\'FILE_FRESHNESS\\'     WHEN (SELECT TASK_NAME FROM FAILED_TASK) IS NOT NULL THEN \\'SNOWFLAKE_TASK\\'     WHEN (SELECT N FROM VAL_FAILED) > 0 THEN \\'VALIDATION\\'     ELSE \\'REJECTED\\'   END AS ENTRY_STATE,   COALESCE((SELECT TASK_NAME FROM TASK_MATCH), (SELECT TASK_NAME FROM FAILED_TASK), \\'{}\\') AS TASK_TO_RUN,   CASE     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT RUN_DOWNSTREAM FROM REQ) = \\'FALSE\\' AND (SELECT START_STEP FROM REQ) = \\'FILE_FRESHNESS\\' THEN \\'FILE_FRESHNESS\\'     WHEN (SELECT EXECUTION_MODE FROM REQ) = \\'SINGLE_STEP\\' AND (SELECT RUN_DOWNSTREAM FROM REQ) = \\'FALSE\\' THEN \\'VALIDATION\\'     ELSE \\'NONE\\'   END AS STOP_AFTER', $.SOURCE_NAME, $.executionMode, $.startStep, $runDownstreamSql, $metadataSchema, $metadataSchema, $metadataSchema, $metadataSchema, $metadataSchema, $metadataSchema, $.rootTask, $taskName, $taskName, $metadataSchema, $metadataSchema, $.rootTask, $taskName, $taskName, $.rootTask)",
+          "warehouse.$": "$sfWarehouse",
+          "timeout.$": "$sfStatementTimeout"
+        }
+      },
+      "ResultPath": "$.RecoveryPlan",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Http.StatusCode.429",
+            "States.Http.StatusCode.500",
+            "States.Http.StatusCode.502",
+            "States.Http.StatusCode.503",
+            "States.Http.StatusCode.504",
+            "Events.ConnectionResource.InternalError",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 30,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.OrchestrationError",
+          "Next": "PrepareOrchestrationFailureNotification"
+        }
+      ],
+      "Next": "EvaluateRecoveryPlan"
+    },
+    "EvaluateRecoveryPlan": {
+      "Type": "Choice",
+      "Comment": "Uses the metadata row when Snowflake has finished. A 202 is fetched again, up to 10 times, and then the run fails without starting a load.",
+      "Choices": [
+        {
+          "Variable": "$.RecoveryPlan.ResponseBody.data[0][0]",
+          "IsPresent": true,
+          "Next": "ApplyRecoveryPlan"
+        },
+        {
+          "And": [
+            {
+              "Variable": "$.RecoveryPlan.StatusCode",
+              "NumericEquals": 202
+            },
+            {
+              "Variable": "$recoveryPolls",
+              "NumericGreaterThanEquals": 10
+            }
+          ],
+          "Next": "PrepareRecoveryLookupTimeout"
+        },
+        {
+          "Variable": "$.RecoveryPlan.StatusCode",
+          "NumericEquals": 202,
+          "Next": "WaitForRecoveryPlan"
+        }
+      ],
+      "Default": "PrepareRecoveryRejectedNotification"
+    },
+    "WaitForRecoveryPlan": {
+      "Type": "Wait",
+      "Comment": "Waits three seconds for the metadata query to finish.",
+      "Seconds": 3,
+      "Next": "GetRecoveryPlanResult"
+    },
+    "GetRecoveryPlanResult": {
+      "Type": "Task",
+      "Comment": "Fetches the metadata query result that was not ready.",
+      "Assign": {
+        "recoveryPolls.$": "States.MathAdd($recoveryPolls, 1)"
+      },
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "States.Format('{}/{}', $sfApiEndpoint, $.RecoveryPlan.ResponseBody.statementHandle)",
+        "Method": "GET",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders"
+      },
+      "ResultPath": "$.RecoveryPlan",
+      "TimeoutSeconds": 60,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Http.StatusCode.429",
+            "States.Http.StatusCode.500",
+            "States.Http.StatusCode.502",
+            "States.Http.StatusCode.503",
+            "States.Http.StatusCode.504",
+            "Events.ConnectionResource.InternalError",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 30,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.OrchestrationError",
+          "Next": "PrepareOrchestrationFailureNotification"
+        }
+      ],
+      "Next": "EvaluateRecoveryPlan"
+    },
+    "PrepareRecoveryLookupTimeout": {
+      "Type": "Pass",
+      "Comment": "The metadata query did not return a stage in time. No Glue job and no Snowflake task is started.",
+      "Parameters": {
+        "component": "SNOWFLAKE_ORCHESTRATION",
+        "taskName.$": "$.rootTask",
+        "rootTaskName.$": "$.rootTask",
+        "status": "UNKNOWN",
+        "runId": "N/A",
+        "startedAt.$": "$$.Execution.StartTime",
+        "completedAt.$": "$$.State.EnteredTime",
+        "errorMessage": "The recovery query against JOB_LOG, OBJECT_VALIDATION_LOG and EDH_TASK_DAG_LOG did not return a stage. No load was started.",
+        "sourceName.$": "$.SOURCE_NAME",
+        "objectFailureRows.$": "$htmlNotApplicable",
+        "failedLayer": "N/A",
+        "failedLayers": "N/A",
+        "failedTaskRows": ""
+      },
+      "ResultPath": "$.FailureDetail",
+      "Next": "ResolveSesFromAddress"
+    },
+    "ApplyRecoveryPlan": {
+      "Type": "Pass",
+      "Comment": "Stores the stage, the Snowflake task, and the stop point from the metadata row. These values appear in the execution history.",
+      "Assign": {
+        "entryState.$": "$.RecoveryPlan.ResponseBody.data[0][0]",
+        "resumeTaskName.$": "$.RecoveryPlan.ResponseBody.data[0][1]",
+        "stopAfter.$": "$.RecoveryPlan.ResponseBody.data[0][2]"
+      },
+      "Next": "RouteByRecoveryPlan"
+    },
+    "RouteByRecoveryPlan": {
+      "Type": "Choice",
+      "Comment": "Starts at the stage metadata returned. FILE_FRESHNESS, INGESTION, VALIDATION and SNOWFLAKE_TASK are workflow stages. The business step name arrived in the metadata row.",
+      "Choices": [
+        {
+          "Variable": "$entryState",
+          "StringEquals": "FILE_FRESHNESS",
+          "Next": "TriggerFileFreshnessJob"
+        },
+        {
+          "Variable": "$entryState",
+          "StringEquals": "INGESTION",
+          "Next": "TriggerGlueJob"
+        },
+        {
+          "Variable": "$entryState",
+          "StringEquals": "VALIDATION",
+          "Next": "GetPriorSuccessfulJobRuns"
+        },
+        {
+          "Variable": "$entryState",
+          "StringEquals": "SNOWFLAKE_TASK",
+          "Next": "InvokeSelectedTask"
+        }
+      ],
+      "Default": "PrepareRecoveryRejectedNotification"
+    },
+    "GetPriorSuccessfulJobRuns": {
+      "Type": "Task",
+      "Comment": "Used when metadata says the Glue load already succeeded and validation did not. Reads the latest SUCCESS JOB_LOG row of each Glue job. It does not start ingestion again.",
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "$sfApiEndpoint",
+        "Method": "POST",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders",
+        "RequestBody": {
+          "statement.$": "States.Format('SELECT TO_VARCHAR(JL.JOB_ID) AS JOB_ID, TO_VARCHAR(JL.JOB_LOG_ID) AS JOB_LOG_ID FROM {}.JOB_LOG JL JOIN {}.JOB_CONFIG JC ON JC.JOB_ID = JL.JOB_ID WHERE UPPER(TRIM(JC.JOB_TYPE)) = \\'GLUE\\' AND JC.IS_ACTIVE = TRUE AND UPPER(TRIM(JL.SOURCE_NAME)) = UPPER(TRIM(\\'{}\\')) AND UPPER(TRIM(JL.STATUS)) = \\'SUCCESS\\' QUALIFY ROW_NUMBER() OVER (PARTITION BY JL.JOB_ID ORDER BY JL.START_TIME DESC, JL.JOB_LOG_ID DESC) = 1 ORDER BY JL.JOB_ID', $metadataSchema, $metadataSchema, $.SOURCE_NAME)",
+          "warehouse.$": "$sfWarehouse",
+          "timeout.$": "$sfStatementTimeout"
+        }
+      },
+      "ResultPath": "$.IngestionJobRuns",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Http.StatusCode.429",
+            "States.Http.StatusCode.500",
+            "States.Http.StatusCode.502",
+            "States.Http.StatusCode.503",
+            "States.Http.StatusCode.504",
+            "Events.ConnectionResource.InternalError",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 2,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 30,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.ValidationStageError",
+          "Next": "PrepareValidationFailureNotificationMinimal"
+        }
+      ],
+      "Next": "EvaluateIngestionJobRuns"
+    },
+    "InvokeSelectedTask": {
+      "Type": "Task",
+      "Comment": "Runs the Snowflake task named by metadata, not the root task. EXECUTE TASK runs that task and its successors. It does not run predecessor tasks, so a successful earlier load is not repeated. The task is not retried, because a second call would start a second load.",
+      "Resource": "arn:aws:states:::http:invoke",
+      "Parameters": {
+        "ApiEndpoint.$": "$sfApiEndpoint",
+        "Method": "POST",
+        "Authentication": {
+          "ConnectionArn": "arn:aws:events:us-east-1:334296257544:connection/Snowflake-SQLAPI-Connection/01f03f2f-aced-419f-90f7-ff11cfc437cf"
+        },
+        "Headers.$": "$sfHeaders",
+        "RequestBody": {
+          "statement.$": "States.Format('EXECUTE TASK {};', $resumeTaskName)",
+          "timeout.$": "$sfStatementTimeout"
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.OrchestrationError",
+          "Next": "PrepareOrchestrationFailureNotification"
+        }
+      ],
+      "Next": "SetDagDeadline"
+    },
+    "ContinueAfterFileFreshness": {
+      "Type": "Choice",
+      "Comment": "Stops after file freshness when the metadata plan says this isolated stage is complete. Otherwise ingestion runs, as it does on a full run.",
+      "Choices": [
+        {
+          "Variable": "$stopAfter",
+          "StringEquals": "FILE_FRESHNESS",
+          "Next": "RecordIsolatedSuccess"
+        }
+      ],
+      "Default": "TriggerGlueJob"
+    },
+    "ContinueAfterValidation": {
+      "Type": "Choice",
+      "Comment": "Stops after validation when runDownstream is false. A full run, and a recovery that still has later work, starts the Snowflake task.",
+      "Choices": [
+        {
+          "Variable": "$stopAfter",
+          "StringEquals": "VALIDATION",
+          "Next": "RecordIsolatedSuccess"
+        }
+      ],
+      "Default": "InvokeSnowflakeRootTask"
+    },
+    "RecordIsolatedSuccess": {
+      "Type": "Pass",
+      "Comment": "The selected stage and its required validation finished. Downstream stages are not started. executionMode, startStep and stopAfter are in the execution variables.",
+      "Result": "ISOLATED_STAGE_SUCCEEDED",
+      "ResultPath": "$.isolatedStage",
+      "Next": "WorkflowSucceeded"
+    },
+    "PrepareRecoveryRejectedNotification": {
+      "Type": "Pass",
+      "Comment": "Metadata did not find a stage that can be run on its own, or a Snowflake task was asked to run without its successors. EXECUTE TASK always runs successors, so that request is rejected before any task starts.",
+      "Parameters": {
+        "component": "INPUT_VALIDATION",
+        "taskName.$": "$.rootTask",
+        "rootTaskName.$": "$.rootTask",
+        "status": "REJECTED",
+        "runId": "N/A",
+        "startedAt.$": "$$.Execution.StartTime",
+        "completedAt.$": "$$.State.EnteredTime",
+        "errorMessage.$": "States.Format('No recoverable stage was found for executionMode {} startStep {}. startStep must match JOB_CONFIG.LAYER, JOB_CONFIG.JOB_NAME, or a TASK_NAME in EDH_TASK_DAG_LOG. RESUME with nothing failed does not start a load. A single Snowflake task cannot be isolated from its successors; set runDownstream true to run that task and the tasks that follow it, or select the Glue stage to stop before the root task. Nothing was started.', $.executionMode, $.startStep)",
+        "sourceName.$": "$.SOURCE_NAME",
+        "objectFailureRows.$": "$htmlNotApplicable",
+        "failedLayer": "N/A",
+        "failedLayers": "N/A",
+        "failedTaskRows": ""
+      },
+      "ResultPath": "$.FailureDetail",
+      "Next": "ResolveSesFromAddress"
     }
   }
 }
