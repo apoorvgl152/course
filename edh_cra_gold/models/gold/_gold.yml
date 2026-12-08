@@ -1,0 +1,226 @@
+version: 2
+
+models:
+  - name: dim_daily_cra_lending_loan
+    description: >
+      Daily CRA lending loan dimension. Replaces
+      m_INSERT_TXG_DIM_DAILY_CRA_LENDING_LOAN. Rows whose account lookup
+      misses are dropped, matching router group VALID_RECORDS
+      (DIM_ACCOUNT_ID <> 0).
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: dim_as_of_date_v_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: dim_account_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: cra_qualified_flag
+        data_type: varchar(1)
+      - name: rent_roll_flag
+        data_type: varchar(1)
+      - name: basis_code
+        data_type: varchar(30)
+      - name: basis_description
+        data_type: varchar(50)
+      - name: program_description
+        data_type: varchar(99)
+      - name: units_above_high_home_rent
+        data_type: number(10,0)
+      - name: units_below_high_home_rent
+        data_type: number(10,0)
+      - name: units_below_fair_market_rent
+        data_type: number(10,0)
+      - name: pct_units_below_fair_market
+        data_type: number(12,2)
+      - name: fdic_cd_loan_amount
+        data_type: number(19,4)
+      - name: afford_units_pre_orig
+        data_type: number(10,0)
+      - name: afford_units_orig
+        data_type: number(10,0)
+      - name: afford_units_pre_walk_in
+        data_type: number(10,0)
+      - name: housing_pres_dept_at_risk_yn
+        data_type: varchar(1)
+      - name: last_user_updated_cra
+        data_type: varchar(100)
+      - name: program_affordable_units
+        data_type: number(10,0)
+      - name: cra_cashout_amount
+        data_type: number(19,4)
+      - name: dep_fin_service_cd_amount
+        data_type: number(19,4)
+      - name: create_date
+        data_type: timestamp_ntz
+        description: Session start time. The Oracle target type is DATE, which keeps a time. Snowflake TIMESTAMP_NTZ keeps that time.
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: source_system_name
+        data_type: varchar(20)
+        description: The source system on the silver loan row. This is not the PFSC or FISERVOD value used only for the account lookup.
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+
+  - name: dim_daily_cra_attachments
+    description: >
+      Daily CRA attachment dimension. Replaces
+      m_INSERT_TXG_DIM_DAILY_CRA_ATTACHMENTS. The workflow does not declare a
+      primary key. The business key in the model config is the proposed grain.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: dim_as_of_date_v_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: dim_account_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: cra_attach_type
+        data_type: varchar(30)
+      - name: cra_attach_name
+        data_type: varchar(50)
+      - name: cra_attach_path
+        data_type: varchar(255)
+      - name: cra_file_type
+        data_type: varchar(100)
+      - name: create_date
+        data_type: timestamp_ntz
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: source_system_name
+        data_type: varchar(20)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+
+  - name: dim_period_cra_lending_loan
+    description: >
+      Period snapshot of the daily lending loan dimension. Legacy target
+      name TXG_DIM_PERIOD_CRA_LENDNG_LOAN keeps the workflow spelling.
+      The dbt model name spells lending in full.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: dim_period_v_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: dim_account_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: cra_qualified_flag
+        data_type: varchar(1)
+      - name: rent_roll_flag
+        data_type: varchar(1)
+      - name: basis_code
+        data_type: varchar(30)
+      - name: basis_description
+        data_type: varchar(50)
+      - name: program_description
+        data_type: varchar(99)
+      - name: units_above_high_home_rent
+        data_type: number(10,0)
+      - name: units_below_high_home_rent
+        data_type: number(10,0)
+      - name: units_below_fair_market_rent
+        data_type: number(10,0)
+      - name: pct_units_below_fair_market
+        data_type: number(12,2)
+      - name: fdic_cd_loan_amount
+        data_type: number(19,4)
+      - name: afford_units_pre_orig
+        data_type: number(10,0)
+      - name: afford_units_orig
+        data_type: number(10,0)
+      - name: afford_units_pre_walk_in
+        data_type: number(10,0)
+      - name: housing_pres_dept_at_risk_yn
+        data_type: varchar(1)
+      - name: last_user_updated_cra
+        data_type: varchar(100)
+      - name: program_affordable_units
+        data_type: number(10,0)
+      - name: cra_cashout_amount
+        data_type: number(19,4)
+      - name: dep_fin_service_cd_amount
+        data_type: number(19,4)
+      - name: create_date
+        data_type: timestamp_ntz
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: source_system_name
+        data_type: varchar(20)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+
+  - name: dim_period_cra_attachments
+    description: Period snapshot of the daily attachment dimension.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: dim_period_v_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: dim_account_id
+        data_type: number(15,0)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: cra_attach_type
+        data_type: varchar(30)
+      - name: cra_attach_name
+        data_type: varchar(50)
+      - name: cra_attach_path
+        data_type: varchar(255)
+      - name: cra_file_type
+        data_type: varchar(100)
+      - name: create_date
+        data_type: timestamp_ntz
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+      - name: source_system_name
+        data_type: varchar(20)
+        constraints:
+          - type: not_null
+        tests:
+          - not_null

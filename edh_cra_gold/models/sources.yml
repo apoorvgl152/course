@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: edh_silver
+    description: >
+      Physical silver tables. The database and schema names follow the EDH
+      layer layout. The table names are the EDH names for the CRA stage
+      tables. Silver rows are not loaded yet. is_current_flag is required by
+      the SCD Type 2 contract and is not a column on the Informatica source.
+    database: EDH_POC_DB
+    schema: SILVER
+    tables:
+      - name: loan_cra
+        description: EDH name for STAGEDW.STG1_LOAN_CRA.
+      - name: basis_cra
+        description: EDH name for STAGEDW.STG1_BASIS_CRA. The workflow lookup uses DB_VALUE and DESCRIPTION.
+      - name: attachments_cra
+        description: EDH name for STAGEDW.STG1_ATTACHMENTS_CRA.
+
+  - name: edh_gold_conformed
+    description: >
+      Conformed dimensions the Informatica mappings look up. They are not
+      built by these CRA workflows. dim_as_of_date stands in for
+      dim_as_of_date_vw. That view's definition is not in the workflow XML.
+      The period models use dim_as_of_date_v_id and as_of_calendar_date only.
+    database: EDH_POC_DB
+    schema: GOLD
+    tables:
+      - name: dim_account
+        columns:
+          - name: dim_account_id
+          - name: account_number
+          - name: source_system_name
+          - name: account_type_code
+      - name: dim_date
+        columns:
+          - name: dim_date_id
+          - name: calendar_date
+      - name: dim_as_of_date
+        columns:
+          - name: dim_as_of_date_v_id
+          - name: as_of_calendar_date
