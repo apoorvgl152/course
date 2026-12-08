@@ -1,0 +1,41 @@
+name: edh_cra_gold
+version: "1.0.0"
+config-version: 2
+profile: edh_cra_gold
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+vars:
+  # Same format as the Informatica $$AS_OF_DATE parameter. No quotes inside the value.
+  as_of_date: "12/31/2025"
+  # Off until OBJECT_CONFIG, the log tables, and a Snowflake connection are available.
+  edh_write_metadata_logs: false
+  # String values from the Informatica expressions. Change them here, not in each model.
+  account_type_marker: "-"
+  pfsc_source_system_name: "PFSC"
+  fiservod_source_system_name: "FISERVOD"
+  pfsc_account_type_code: "49"
+  cml_account_type_code: "CML"
+  # The expression turns a missed account lookup into this value, and the router then drops it.
+  missing_account_id: 0
+
+models:
+  edh_cra_gold:
+    silver:
+      +materialized: view
+      +schema: silver
+    gold:
+      +materialized: incremental
+      +incremental_strategy: delete+insert
+      +schema: gold
+      +on_schema_change: fail
+      +post_hook:
+        - "{{ edh_log_gold_run() }}"
+        - "{{ edh_run_gold_validations() }}"

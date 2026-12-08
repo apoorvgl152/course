@@ -1,0 +1,15 @@
+# Copy to ~/.dbt/profiles.yml and fill in the account from your own Snowflake setup.
+# Do not put passwords, keys, or account names in this repository.
+edh_cra_gold:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "<snowflake-account>"
+      user: "<user>"
+      private_key_path: "<path-to-private-key>"
+      role: "<role>"
+      warehouse: "<warehouse>"
+      database: EDH_POC_DB
+      schema: GOLD
+      threads: 4
