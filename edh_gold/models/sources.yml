@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: silver
+    description: >
+      EDH Silver tables. Database comes from the dbt target (EDH_POC_DB in the
+      profile example). These two tables are named by the FDIC371 model note.
+      They are not created by this project.
+    database: EDH_POC_DB
+    schema: SILVER
+    tables:
+      - name: SLV_POSITIONLVL_371_CHATHAM
+        description: Position-level Chatham source for the FDIC 371 counterparty report.
+      - name: SLV_VALUATION_HEDGES_CHATHAM
+        description: Valuation hedge Chatham source for the FDIC 371 counterparty report.

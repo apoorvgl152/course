@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: gold_txg_rpt_fdic371_qfc_cntrprt_nt
+    description: >
+      Append-only Gold table for the FDIC 371 counterparty report.
+      Built from the implementation note. An Informatica mapping export for
+      this target was not supplied, so business columns whose source side was
+      not stated are not in this model.
+    columns:
+      - name: CHATHAM_REFERENCE_NUMBER
+        description: Join key named in the implementation note. Present on both Silver sources.
+      - name: POSITION_ETL_LOAD_DATE
+        description: ETL_LOAD_DATE from SLV_POSITIONLVL_371_CHATHAM for the joined row.
+      - name: VALUATION_ETL_LOAD_DATE
+        description: ETL_LOAD_DATE from SLV_VALUATION_HEDGES_CHATHAM for the joined row.
+      - name: ETL_LOAD_DATE
+        description: >
+          GREATEST of the two source ETL_LOAD_DATE values. In Snowflake,
+          GREATEST returns null if either argument is null. That behaviour is
+          unchanged from the note and is listed for confirmation.
