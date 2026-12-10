@@ -1,0 +1,20 @@
+name: edh_gold
+version: "1.0.0"
+config-version: 2
+profile: edh_gold
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  edh_gold:
+    marts:
+      +materialized: incremental
+      +incremental_strategy: append
+      +schema: GOLD

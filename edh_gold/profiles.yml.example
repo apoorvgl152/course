@@ -1,0 +1,14 @@
+# Copy to your own profiles directory. Do not commit account names, users, or keys.
+edh_gold:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "<snowflake-account>"
+      user: "<user>"
+      private_key_path: "<path-to-private-key>"
+      role: "<role>"
+      warehouse: "<warehouse>"
+      database: EDH_POC_DB
+      schema: GOLD
+      threads: 4
