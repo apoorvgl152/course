@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: stagewm
+    description: Oracle schema STAGEWM in database DEVM, as named on the LCR product source.
+    database: DEVM
+    schema: STAGEWM
+    tables:
+      - name: stg1_alm_lcr_product_file
+  - name: bpo_files
+    description: Flat-file sources. FILE NAME was NO or Not Specified in the TXT, so these names are the Informatica source object names, not physical file names.
+    tables:
+      - name: dummy_in
+      - name: partitioned_tables
