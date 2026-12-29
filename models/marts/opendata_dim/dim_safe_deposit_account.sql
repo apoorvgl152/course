@@ -1,0 +1,38 @@
+-- Mapping-specific columns stay in this model. Shared insert/update logic is ins_upd_dimension.
+{{ ins_upd_dimension(
+    mapping_name='m_INS_UPD_DIM_SAFE_DEPOSIT_ACCOUNT',
+    target_name='DIM_SAFE_DEPOSIT_ACCOUNT',
+    stg2_model='stg2_dim_safe_deposit_account',
+    source_select="""
+        ACCOUNT_NUMBER,
+        BRANCH_NUMBER,
+        BOX_NUMBER,
+        CIF_KEY,
+        ACCOUNT_TYPE_DESC,
+        NULL AS OSB_OWNED_YN_FLAG, -- STG2 insert mapping left OSB_OWNED_YN_FLAG unmapped
+        NULL AS ACCOUNT_OPEN_DATE, -- STG2 insert mapping left ACCOUNT_OPEN_DATE unmapped
+        NULL AS ACCOUNT_CLOSE_DATE, -- STG2 insert mapping left ACCOUNT_CLOSE_DATE unmapped
+        NULL AS PREPAID_RENT, -- STG2 insert mapping left PREPAID_RENT unmapped
+        LAST_BILL_DATE,
+        NULL AS LAST_PAID_AMOUNT, -- STG2 insert mapping left LAST_PAID_AMOUNT unmapped
+        NULL AS LAST_PAID_DATE, -- STG2 insert mapping left LAST_PAID_DATE unmapped
+        AUTO_PAY_ACCOUNT_NUMBER,
+        AUTO_PAY_ACCOUNT_TYPE,
+        AUTO_PAY_ACCOUNT_TYPE_DESC,
+        CREATE_DATE,
+        LAST_UPDATE_DATE,
+        SOURCE_SYSTEM_NAME,
+        APPLSYSTM_CD,
+        BANK_ABBR_NAME,
+        ACCOUNT_TYPE_CODE,
+        ORIGINAL_BANK_ABBR_NAME
+    """,
+    lookup_columns=['DIM_ACCOUNT_ID', 'ACCOUNT_NUMBER', 'BOX_NUMBER', 'CIF_KEY', 'LAST_BILL_DATE', 'AUTO_PAY_ACCOUNT_NUMBER', 'AUTO_PAY_ACCOUNT_TYPE', 'AUTO_PAY_ACCOUNT_TYPE_DESC', 'BRANCH_NUMBER', 'ACCOUNT_TYPE_DESC', 'CREATE_DATE', 'APPLSYSTM_CD', 'ORIGINAL_BANK_ABBR_NAME'],
+    lookup_filter="SOURCE_SYSTEM_NAME = 'FISERVOD'",
+    keys=['ACCOUNT_NUMBER', 'BOX_NUMBER'],
+    compare_columns=['CIF_KEY', 'LAST_BILL_DATE', 'AUTO_PAY_ACCOUNT_NUMBER', 'AUTO_PAY_ACCOUNT_TYPE', 'AUTO_PAY_ACCOUNT_TYPE_DESC'],
+    columns=['DIM_ACCOUNT_ID', 'ACCOUNT_NUMBER', 'BRANCH_NUMBER', 'BOX_NUMBER', 'ACCOUNT_TYPE_DESC', 'CIF_KEY', 'LAST_BILL_DATE', 'AUTO_PAY_ACCOUNT_NUMBER', 'AUTO_PAY_ACCOUNT_TYPE', 'AUTO_PAY_ACCOUNT_TYPE_DESC', 'CREATE_DATE', 'LAST_UPDATE_DATE', 'SOURCE_SYSTEM_NAME', 'APPLSYSTM_CD', 'BANK_ABBR_NAME', 'ACCOUNT_TYPE_CODE', 'ORIGINAL_BANK_ABBR_NAME'],
+    update_from_source=['ACCOUNT_NUMBER', 'CIF_KEY', 'LAST_BILL_DATE', 'AUTO_PAY_ACCOUNT_NUMBER', 'AUTO_PAY_ACCOUNT_TYPE', 'AUTO_PAY_ACCOUNT_TYPE_DESC', 'LAST_UPDATE_DATE', 'SOURCE_SYSTEM_NAME', 'BANK_ABBR_NAME', 'ACCOUNT_TYPE_CODE'],
+    key_mode='sum',
+    unmatched_column='ACCOUNT_NUMBER'
+) }}

@@ -1,0 +1,1073 @@
+version: 2
+
+models:
+  - name: stg2_dim_checking_account
+    description: Converted Informatica target model stg2_dim_checking_account.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: last_statement_cycle_date
+        description: Column LAST_STATEMENT_CYCLE_DATE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+  - name: stg2_dim_saving_account
+    description: Converted Informatica target model stg2_dim_saving_account.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: payment_frequency_code
+        description: Column PAYMENT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+  - name: stg2_dim_cd_account
+    description: Converted Informatica target model stg2_dim_cd_account.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: payment_frequency_code
+        description: Column PAYMENT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: renewal_pmt_frequency_code
+        description: Column RENEWAL_PMT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: rate_change_frequency_code
+        description: Column RATE_CHANGE_FREQUENCY_CODE from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+  - name: stg2_dim_master_line_account
+    description: Converted Informatica target model stg2_dim_master_line_account.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+  - name: stg2_dim_safe_deposit_account
+    description: Converted Informatica target model stg2_dim_safe_deposit_account.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: branch_number
+        description: Column BRANCH_NUMBER from the Informatica target mapping.
+      - name: box_number
+        description: Column BOX_NUMBER from the Informatica target mapping.
+      - name: cif_key
+        description: Column CIF_KEY from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_bill_date
+        description: Column LAST_BILL_DATE from the Informatica target mapping.
+      - name: auto_pay_account_type
+        description: Column AUTO_PAY_ACCOUNT_TYPE from the Informatica target mapping.
+      - name: auto_pay_account_number
+        description: Column AUTO_PAY_ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: auto_pay_account_type_desc
+        description: Column AUTO_PAY_ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+  - name: stg2_dim_commercial_loan_acct
+    description: Converted Informatica target model stg2_dim_commercial_loan_acct.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: interest_calc_base
+        description: Column INTEREST_CALC_BASE from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment_change_date
+        description: Column PENDING_PAYMENT_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: prime_variance_pct
+        description: Column PRIME_VARIANCE_PCT from the Informatica target mapping.
+      - name: prime_variance_code
+        description: Column PRIME_VARIANCE_CODE from the Informatica target mapping.
+      - name: prime_variance_desc
+        description: Column PRIME_VARIANCE_DESC from the Informatica target mapping.
+      - name: variable_rate_code
+        description: Column VARIABLE_RATE_CODE from the Informatica target mapping.
+      - name: price_opt_plan1_index_nbr
+        description: Column PRICE_OPT_PLAN1_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan1_margin
+        description: Column PRICE_OPT_PLAN1_MARGIN from the Informatica target mapping.
+      - name: price_opt_plan2_index_nbr
+        description: Column PRICE_OPT_PLAN2_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan2_margin
+        description: Column PRICE_OPT_PLAN2_MARGIN from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: mie_rent_regulated_ind
+        description: Column MIE_RENT_REGULATED_IND from the Informatica target mapping.
+      - name: regulation_o_ind
+        description: Column REGULATION_O_IND from the Informatica target mapping.
+      - name: mcc_approval_date
+        description: Column MCC_APPROVAL_DATE from the Informatica target mapping.
+      - name: mrec_bcc_approval_date
+        description: Column MREC_BCC_APPROVAL_DATE from the Informatica target mapping.
+      - name: board_approval_date
+        description: Column BOARD_APPROVAL_DATE from the Informatica target mapping.
+      - name: rate_index_roundng_factor_desc
+        description: Column RATE_INDEX_ROUNDNG_FACTOR_DESC from the Informatica target mapping.
+      - name: price_optplan1_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN1_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: price_optplan2_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN2_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: account_census_tract_ind
+        description: Column ACCOUNT_CENSUS_TRACT_IND from the Informatica target mapping.
+      - name: unit_description
+        description: Column UNIT_DESCRIPTION from the Informatica target mapping.
+      - name: political_subdivision_loan_yn
+        description: Column POLITICAL_SUBDIVISION_LOAN_YN from the Informatica target mapping.
+      - name: foreign_domiciles_loan_yn
+        description: Column FOREIGN_DOMICILES_LOAN_YN from the Informatica target mapping.
+      - name: capital_improvements_loan_yn
+        description: Column CAPITAL_IMPROVEMENTS_LOAN_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_yn
+        description: Column COVID19_2ND_MOD_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_eff_date
+        description: Column COVID19_2ND_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_2nd_mod_inactive_date
+        description: Column COVID19_2ND_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_yn
+        description: Column COVID19_RELIEF_LN_YN from the Informatica target mapping.
+      - name: covid19_relief_ln_eff_date
+        description: Column COVID19_RELIEF_LN_EFF_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_inactive_dt
+        description: Column COVID19_RELIEF_LN_INACTIVE_DT from the Informatica target mapping.
+      - name: covid19_io_mod_yn
+        description: Column COVID19_IO_MOD_YN from the Informatica target mapping.
+      - name: covid19_io_mod_eff_date
+        description: Column COVID19_IO_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_io_mod_inactive_date
+        description: Column COVID19_IO_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: participant_bank_info
+        description: Column PARTICIPANT_BANK_INFO from the Informatica target mapping.
+      - name: closing_broker_name
+        description: Column CLOSING_BROKER_NAME from the Informatica target mapping.
+      - name: closing_attorney_name
+        description: Column CLOSING_ATTORNEY_NAME from the Informatica target mapping.
+      - name: revenue_level_code
+        description: Column REVENUE_LEVEL_CODE from the Informatica target mapping.
+      - name: revenue_level_description
+        description: Column REVENUE_LEVEL_DESCRIPTION from the Informatica target mapping.
+      - name: higher_risk_ci_loan
+        description: Column HIGHER_RISK_CI_LOAN from the Informatica target mapping.
+      - name: junior_participant_code
+        description: Column JUNIOR_PARTICIPANT_CODE from the Informatica target mapping.
+      - name: junior_participant_desc
+        description: Column JUNIOR_PARTICIPANT_DESC from the Informatica target mapping.
+  - name: stg2_dim_consumer_loan_acct
+    description: Converted Informatica target model stg2_dim_consumer_loan_acct.
+    columns:
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: interest_calc_base
+        description: Column INTEREST_CALC_BASE from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment_change_date
+        description: Column PENDING_PAYMENT_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: prime_variance_pct
+        description: Column PRIME_VARIANCE_PCT from the Informatica target mapping.
+      - name: prime_variance_code
+        description: Column PRIME_VARIANCE_CODE from the Informatica target mapping.
+      - name: prime_variance_desc
+        description: Column PRIME_VARIANCE_DESC from the Informatica target mapping.
+      - name: variable_rate_code
+        description: Column VARIABLE_RATE_CODE from the Informatica target mapping.
+      - name: price_opt_plan1_index_nbr
+        description: Column PRICE_OPT_PLAN1_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan1_margin
+        description: Column PRICE_OPT_PLAN1_MARGIN from the Informatica target mapping.
+      - name: price_opt_plan2_index_nbr
+        description: Column PRICE_OPT_PLAN2_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan2_margin
+        description: Column PRICE_OPT_PLAN2_MARGIN from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: rate_index_roundng_factor_desc
+        description: Column RATE_INDEX_ROUNDNG_FACTOR_DESC from the Informatica target mapping.
+      - name: price_optplan1_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN1_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: price_optplan2_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN2_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: political_subdivision_loan_yn
+        description: Column POLITICAL_SUBDIVISION_LOAN_YN from the Informatica target mapping.
+      - name: foreign_domiciles_loan_yn
+        description: Column FOREIGN_DOMICILES_LOAN_YN from the Informatica target mapping.
+      - name: capital_improvements_loan_yn
+        description: Column CAPITAL_IMPROVEMENTS_LOAN_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_yn
+        description: Column COVID19_2ND_MOD_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_eff_date
+        description: Column COVID19_2ND_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_2nd_mod_inactive_date
+        description: Column COVID19_2ND_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_yn
+        description: Column COVID19_RELIEF_LN_YN from the Informatica target mapping.
+      - name: covid19_relief_ln_eff_date
+        description: Column COVID19_RELIEF_LN_EFF_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_inactive_dt
+        description: Column COVID19_RELIEF_LN_INACTIVE_DT from the Informatica target mapping.
+      - name: covid19_io_mod_yn
+        description: Column COVID19_IO_MOD_YN from the Informatica target mapping.
+      - name: covid19_io_mod_eff_date
+        description: Column COVID19_IO_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_io_mod_inactive_date
+        description: Column COVID19_IO_MOD_INACTIVE_DATE from the Informatica target mapping.
+  - name: txg_dim_dly_res_mtg_loan_acct
+    description: Converted Informatica target model txg_dim_dly_res_mtg_loan_acct.
+    columns:
+      - name: dim_as_of_date_v_id
+        description: Column DIM_AS_OF_DATE_V_ID from the Informatica target mapping.
+      - name: dim_dly_res_mtg_ln_acct_id
+        description: Column DIM_DLY_RES_MTG_LN_ACCT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: arm_reset_index_cd
+        description: Column ARM_RESET_INDEX_CD from the Informatica target mapping.
+      - name: arm_reset_index_desc
+        description: Column ARM_RESET_INDEX_DESC from the Informatica target mapping.
+      - name: arm_contract_nbr
+        description: Column ARM_CONTRACT_NBR from the Informatica target mapping.
+      - name: variable_rate_cd
+        description: Column VARIABLE_RATE_CD from the Informatica target mapping.
+      - name: rate_reset_frequency_cd
+        description: Column RATE_RESET_FREQUENCY_CD from the Informatica target mapping.
+      - name: rate_index_rounding_factor_cd
+        description: Column RATE_INDEX_ROUNDING_FACTOR_CD from the Informatica target mapping.
+      - name: rate_index_rnding_factor_desc
+        description: Column RATE_INDEX_RNDING_FACTOR_DESC from the Informatica target mapping.
+      - name: mers_number
+        description: Column MERS_NUMBER from the Informatica target mapping.
+      - name: months_to_first_reset
+        description: Column MONTHS_TO_FIRST_RESET from the Informatica target mapping.
+      - name: mail_type_cd
+        description: Column MAIL_TYPE_CD from the Informatica target mapping.
+      - name: program_desc
+        description: Column PROGRAM_DESC from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: investor_external_acct
+        description: Column INVESTOR_EXTERNAL_ACCT from the Informatica target mapping.
+  - name: dim_account
+    description: Converted Informatica target model dim_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: acct_opening_channel_number
+        description: Column ACCT_OPENING_CHANNEL_NUMBER from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: remote_deposit_capture_yn_flag
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN_FLAG from the Informatica target mapping.
+  - name: dim_checking_account
+    description: Converted Informatica target model dim_checking_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: last_statement_cycle_date
+        description: Column LAST_STATEMENT_CYCLE_DATE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_saving_account
+    description: Converted Informatica target model dim_saving_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: payment_frequency_code
+        description: Column PAYMENT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_cd_account
+    description: Converted Informatica target model dim_cd_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: interest_calc_method_code
+        description: Column INTEREST_CALC_METHOD_CODE from the Informatica target mapping.
+      - name: interest_calc_method_desc
+        description: Column INTEREST_CALC_METHOD_DESC from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: renewal_option_code
+        description: Column RENEWAL_OPTION_CODE from the Informatica target mapping.
+      - name: renewal_option_desc
+        description: Column RENEWAL_OPTION_DESC from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: payment_frequency_code
+        description: Column PAYMENT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: renewal_pmt_frequency_code
+        description: Column RENEWAL_PMT_FREQUENCY_CODE from the Informatica target mapping.
+      - name: rate_change_frequency_code
+        description: Column RATE_CHANGE_FREQUENCY_CODE from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: alternate_deposit_code
+        description: Column ALTERNATE_DEPOSIT_CODE from the Informatica target mapping.
+      - name: alternate_deposit_desc
+        description: Column ALTERNATE_DEPOSIT_DESC from the Informatica target mapping.
+      - name: acct_statement_cycle_code
+        description: Column ACCT_STATEMENT_CYCLE_CODE from the Informatica target mapping.
+      - name: acct_statement_cycle_desc
+        description: Column ACCT_STATEMENT_CYCLE_DESC from the Informatica target mapping.
+      - name: remote_deposit_capture_yn
+        description: Column REMOTE_DEPOSIT_CAPTURE_YN from the Informatica target mapping.
+      - name: banking_dev_district_yn_flag
+        description: Column BANKING_DEV_DISTRICT_YN_FLAG from the Informatica target mapping.
+      - name: digital_wallet_address
+        description: Column DIGITAL_WALLET_ADDRESS from the Informatica target mapping.
+      - name: waive_service_charge_cd
+        description: Column WAIVE_SERVICE_CHARGE_CD from the Informatica target mapping.
+      - name: waive_service_charge_desc
+        description: Column WAIVE_SERVICE_CHARGE_DESC from the Informatica target mapping.
+      - name: retirement_account_yn
+        description: Column RETIREMENT_ACCOUNT_YN from the Informatica target mapping.
+      - name: business_account_purpose
+        description: Column BUSINESS_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: consumer_account_purpose
+        description: Column CONSUMER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: other_account_purpose
+        description: Column OTHER_ACCOUNT_PURPOSE from the Informatica target mapping.
+      - name: business_funds_source
+        description: Column BUSINESS_FUNDS_SOURCE from the Informatica target mapping.
+      - name: consumer_funds_source
+        description: Column CONSUMER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: other_funds_source
+        description: Column OTHER_FUNDS_SOURCE from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_master_line_account
+    description: Converted Informatica target model dim_master_line_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_safe_deposit_account
+    description: Converted Informatica target model dim_safe_deposit_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: branch_number
+        description: Column BRANCH_NUMBER from the Informatica target mapping.
+      - name: box_number
+        description: Column BOX_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: cif_key
+        description: Column CIF_KEY from the Informatica target mapping.
+      - name: last_bill_date
+        description: Column LAST_BILL_DATE from the Informatica target mapping.
+      - name: auto_pay_account_number
+        description: Column AUTO_PAY_ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: auto_pay_account_type
+        description: Column AUTO_PAY_ACCOUNT_TYPE from the Informatica target mapping.
+      - name: auto_pay_account_type_desc
+        description: Column AUTO_PAY_ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: applsystm_cd
+        description: Column APPLSYSTM_CD from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_commercial_loan_account
+    description: Converted Informatica target model dim_commercial_loan_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: creditscore_1_prmry_brwr
+        description: Column CREDITSCORE_1_PRMRY_BRWR from the Informatica target mapping.
+      - name: number_of_payment_schedules
+        description: Column NUMBER_OF_PAYMENT_SCHEDULES from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: foreclosure_step_code
+        description: Column FORECLOSURE_STEP_CODE from the Informatica target mapping.
+      - name: foreclosure_step_desc
+        description: Column FORECLOSURE_STEP_DESC from the Informatica target mapping.
+      - name: interest_calc_base
+        description: Column INTEREST_CALC_BASE from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment_change_date
+        description: Column PENDING_PAYMENT_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency
+        description: Column SCHEDULE_FREQUENCY from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: number_days_between_payments
+        description: Column NUMBER_DAYS_BETWEEN_PAYMENTS from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: prime_variance_pct
+        description: Column PRIME_VARIANCE_PCT from the Informatica target mapping.
+      - name: prime_variance_code
+        description: Column PRIME_VARIANCE_CODE from the Informatica target mapping.
+      - name: prime_variance_desc
+        description: Column PRIME_VARIANCE_DESC from the Informatica target mapping.
+      - name: rate_index_rounding_factor
+        description: Column RATE_INDEX_ROUNDING_FACTOR from the Informatica target mapping.
+      - name: variable_rate_code
+        description: Column VARIABLE_RATE_CODE from the Informatica target mapping.
+      - name: price_opt_plan1_index_nbr
+        description: Column PRICE_OPT_PLAN1_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan1_ratechg_freq
+        description: Column PRICE_OPT_PLAN1_RATECHG_FREQ from the Informatica target mapping.
+      - name: price_opt_plan1_margin
+        description: Column PRICE_OPT_PLAN1_MARGIN from the Informatica target mapping.
+      - name: price_opt_plan2_index_nbr
+        description: Column PRICE_OPT_PLAN2_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan2_ratechg_freq
+        description: Column PRICE_OPT_PLAN2_RATECHG_FREQ from the Informatica target mapping.
+      - name: price_opt_plan2_margin
+        description: Column PRICE_OPT_PLAN2_MARGIN from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: mie_rent_regulated_ind
+        description: Column MIE_RENT_REGULATED_IND from the Informatica target mapping.
+      - name: regulation_o_ind
+        description: Column REGULATION_O_IND from the Informatica target mapping.
+      - name: mcc_approval_date
+        description: Column MCC_APPROVAL_DATE from the Informatica target mapping.
+      - name: mrec_bcc_approval_date
+        description: Column MREC_BCC_APPROVAL_DATE from the Informatica target mapping.
+      - name: board_approval_date
+        description: Column BOARD_APPROVAL_DATE from the Informatica target mapping.
+      - name: rate_index_roundng_factor_desc
+        description: Column RATE_INDEX_ROUNDNG_FACTOR_DESC from the Informatica target mapping.
+      - name: price_optplan1_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN1_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: price_optplan2_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN2_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: account_census_tract_ind
+        description: Column ACCOUNT_CENSUS_TRACT_IND from the Informatica target mapping.
+      - name: unit_description
+        description: Column UNIT_DESCRIPTION from the Informatica target mapping.
+      - name: political_subdivision_loan_yn
+        description: Column POLITICAL_SUBDIVISION_LOAN_YN from the Informatica target mapping.
+      - name: foreign_domiciles_loan_yn
+        description: Column FOREIGN_DOMICILES_LOAN_YN from the Informatica target mapping.
+      - name: capital_improvements_loan_yn
+        description: Column CAPITAL_IMPROVEMENTS_LOAN_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_yn
+        description: Column COVID19_2ND_MOD_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_eff_date
+        description: Column COVID19_2ND_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_2nd_mod_inactive_date
+        description: Column COVID19_2ND_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_yn
+        description: Column COVID19_RELIEF_LN_YN from the Informatica target mapping.
+      - name: covid19_relief_ln_eff_date
+        description: Column COVID19_RELIEF_LN_EFF_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_inactive_dt
+        description: Column COVID19_RELIEF_LN_INACTIVE_DT from the Informatica target mapping.
+      - name: covid19_io_mod_yn
+        description: Column COVID19_IO_MOD_YN from the Informatica target mapping.
+      - name: covid19_io_mod_eff_date
+        description: Column COVID19_IO_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_io_mod_inactive_date
+        description: Column COVID19_IO_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: participant_bank_info
+        description: Column PARTICIPANT_BANK_INFO from the Informatica target mapping.
+      - name: closing_broker_name
+        description: Column CLOSING_BROKER_NAME from the Informatica target mapping.
+      - name: closing_attorney_name
+        description: Column CLOSING_ATTORNEY_NAME from the Informatica target mapping.
+      - name: revenue_level_code
+        description: Column REVENUE_LEVEL_CODE from the Informatica target mapping.
+      - name: revenue_level_description
+        description: Column REVENUE_LEVEL_DESCRIPTION from the Informatica target mapping.
+      - name: higher_risk_ci_loan
+        description: Column HIGHER_RISK_CI_LOAN from the Informatica target mapping.
+      - name: junior_participant_code
+        description: Column JUNIOR_PARTICIPANT_CODE from the Informatica target mapping.
+      - name: junior_participant_desc
+        description: Column JUNIOR_PARTICIPANT_DESC from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.
+  - name: dim_consumer_loan_account
+    description: Converted Informatica target model dim_consumer_loan_account.
+    columns:
+      - name: dim_account_id
+        description: Column DIM_ACCOUNT_ID from the Informatica target mapping.
+      - name: account_number
+        description: Column ACCOUNT_NUMBER from the Informatica target mapping.
+      - name: account_type_desc
+        description: Column ACCOUNT_TYPE_DESC from the Informatica target mapping.
+      - name: creditscore_1_prmry_brwr
+        description: Column CREDITSCORE_1_PRMRY_BRWR from the Informatica target mapping.
+      - name: number_of_payment_schedules
+        description: Column NUMBER_OF_PAYMENT_SCHEDULES from the Informatica target mapping.
+      - name: bank_abbr_name
+        description: Column BANK_ABBR_NAME from the Informatica target mapping.
+      - name: create_date
+        description: Column CREATE_DATE from the Informatica target mapping.
+      - name: last_update_date
+        description: Column LAST_UPDATE_DATE from the Informatica target mapping.
+      - name: source_system_name
+        description: Column SOURCE_SYSTEM_NAME from the Informatica target mapping.
+      - name: account_type_code
+        description: Column ACCOUNT_TYPE_CODE from the Informatica target mapping.
+      - name: foreclosure_step_code
+        description: Column FORECLOSURE_STEP_CODE from the Informatica target mapping.
+      - name: foreclosure_step_desc
+        description: Column FORECLOSURE_STEP_DESC from the Informatica target mapping.
+      - name: interest_calc_base
+        description: Column INTEREST_CALC_BASE from the Informatica target mapping.
+      - name: agent_officer_id
+        description: Column AGENT_OFFICER_ID from the Informatica target mapping.
+      - name: pending_rate_change_date
+        description: Column PENDING_RATE_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_rate
+        description: Column PENDING_RATE from the Informatica target mapping.
+      - name: pending_payment_change_date
+        description: Column PENDING_PAYMENT_CHANGE_DATE from the Informatica target mapping.
+      - name: pending_payment
+        description: Column PENDING_PAYMENT from the Informatica target mapping.
+      - name: schedule_frequency
+        description: Column SCHEDULE_FREQUENCY from the Informatica target mapping.
+      - name: schedule_frequency_desc
+        description: Column SCHEDULE_FREQUENCY_DESC from the Informatica target mapping.
+      - name: number_days_between_payments
+        description: Column NUMBER_DAYS_BETWEEN_PAYMENTS from the Informatica target mapping.
+      - name: schedule_type
+        description: Column SCHEDULE_TYPE from the Informatica target mapping.
+      - name: schedule_type_description
+        description: Column SCHEDULE_TYPE_DESCRIPTION from the Informatica target mapping.
+      - name: prime_variance_pct
+        description: Column PRIME_VARIANCE_PCT from the Informatica target mapping.
+      - name: prime_variance_code
+        description: Column PRIME_VARIANCE_CODE from the Informatica target mapping.
+      - name: prime_variance_desc
+        description: Column PRIME_VARIANCE_DESC from the Informatica target mapping.
+      - name: rate_index_rounding_factor
+        description: Column RATE_INDEX_ROUNDING_FACTOR from the Informatica target mapping.
+      - name: variable_rate_code
+        description: Column VARIABLE_RATE_CODE from the Informatica target mapping.
+      - name: price_opt_plan1_index_nbr
+        description: Column PRICE_OPT_PLAN1_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan1_ratechg_freq
+        description: Column PRICE_OPT_PLAN1_RATECHG_FREQ from the Informatica target mapping.
+      - name: price_opt_plan1_margin
+        description: Column PRICE_OPT_PLAN1_MARGIN from the Informatica target mapping.
+      - name: price_opt_plan2_index_nbr
+        description: Column PRICE_OPT_PLAN2_INDEX_NBR from the Informatica target mapping.
+      - name: price_opt_plan2_ratechg_freq
+        description: Column PRICE_OPT_PLAN2_RATECHG_FREQ from the Informatica target mapping.
+      - name: price_opt_plan2_margin
+        description: Column PRICE_OPT_PLAN2_MARGIN from the Informatica target mapping.
+      - name: original_bank_abbr_name
+        description: Column ORIGINAL_BANK_ABBR_NAME from the Informatica target mapping.
+      - name: rate_index_roundng_factor_desc
+        description: Column RATE_INDEX_ROUNDNG_FACTOR_DESC from the Informatica target mapping.
+      - name: price_optplan1_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN1_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: price_optplan2_rtchg_freq_desc
+        description: Column PRICE_OPTPLAN2_RTCHG_FREQ_DESC from the Informatica target mapping.
+      - name: political_subdivision_loan_yn
+        description: Column POLITICAL_SUBDIVISION_LOAN_YN from the Informatica target mapping.
+      - name: foreign_domiciles_loan_yn
+        description: Column FOREIGN_DOMICILES_LOAN_YN from the Informatica target mapping.
+      - name: capital_improvements_loan_yn
+        description: Column CAPITAL_IMPROVEMENTS_LOAN_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_yn
+        description: Column COVID19_2ND_MOD_YN from the Informatica target mapping.
+      - name: covid19_2nd_mod_eff_date
+        description: Column COVID19_2ND_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_2nd_mod_inactive_date
+        description: Column COVID19_2ND_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_yn
+        description: Column COVID19_RELIEF_LN_YN from the Informatica target mapping.
+      - name: covid19_relief_ln_eff_date
+        description: Column COVID19_RELIEF_LN_EFF_DATE from the Informatica target mapping.
+      - name: covid19_relief_ln_inactive_dt
+        description: Column COVID19_RELIEF_LN_INACTIVE_DT from the Informatica target mapping.
+      - name: covid19_io_mod_yn
+        description: Column COVID19_IO_MOD_YN from the Informatica target mapping.
+      - name: covid19_io_mod_eff_date
+        description: Column COVID19_IO_MOD_EFF_DATE from the Informatica target mapping.
+      - name: covid19_io_mod_inactive_date
+        description: Column COVID19_IO_MOD_INACTIVE_DATE from the Informatica target mapping.
+      - name: eff_start_date
+        description: Column EFF_START_DATE from the Informatica target mapping.
+      - name: eff_end_date
+        description: Column EFF_END_DATE from the Informatica target mapping.
+      - name: current_flag
+        description: Column CURRENT_FLAG from the Informatica target mapping.

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_fcrm_bank
+    description: Insert-only unique bank names from the four DIM_FCRM_BANK mappings.
+    columns:
+      - name: dim_fcrm_bank_id
+        description: Informatica target column DIM_FCRM_BANK_ID.
+      - name: fcrm_bank_name
+        description: Informatica target column FCRM_BANK_NAME.
+      - name: create_date
+        description: Informatica target column CREATE_DATE.
+      - name: source_system_name
+        description: Informatica target column SOURCE_SYSTEM_NAME.

@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: brz
+    description: Bronze source tables. Informatica STG1 sources land here.
+    schema: brz
+    tables:
+      - name: stg1_acctcommondeposit_opndta
+      - name: stg1_acctcommonloan_opndta
+      - name: stg1_acctcommon_opndta
+      - name: stg1_acctgroupview_opndta
+      - name: stg1_acctlnrepplnoptint_opndta
+      - name: stg1_acctpmthist_opndta
+      - name: stg1_acctratehist_opndta
+      - name: stg1_acctsubacctallot_opndta
+      - name: stg1_acctuserdefined_opndta
+      - name: stg1_acctwarnings_opndta
+      - name: stg1_calcsched_opndta
+      - name: stg1_d010069_dovetail_txn_file
+      - name: stg1_int_hist_info_opndta
+      - name: stg1_loanincometrackhist_mie
+      - name: stg1_mjmi_product_info_opndta
+      - name: stg1_ng_mie_analys_trkhst_mie
+      - name: stg1_pmttyp_opndta
+      - name: stg1_sdb_info_opndta
+  - name: dimdw
+    description: Dimension warehouse tables referenced by lookups and not built in this project.
+    schema: dimdw
+    tables:
+      - name: dim_date
