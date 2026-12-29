@@ -19,27 +19,18 @@
 }}
 
 WITH
-stg1_d010069_dovetail_txn_file AS (
-    SELECT
-        BENEFICIARY_BANK,
-        ORIGINATOR_BANK,
-        INSTRUCTING_BANK,
-        INTERMEDIARY_BANK,
-        ETL_LOAD_DATE,
-        AS_OF_DATE
-    FROM {{ source('brz', 'stg1_d010069_dovetail_txn_file') }}
-    WHERE ETL_LOAD_DATE = (SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_d010069_dovetail_txn_file') }} WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
-),
-
+-- Source qualifier sq_stg1_d010069_dovetail_txn_file: source filter stays on the read, and only the qualifier ports are projected.
 sq_stg1_d010069_dovetail_txn_file AS (
     SELECT
         BENEFICIARY_BANK,
         ORIGINATOR_BANK,
         INSTRUCTING_BANK,
         INTERMEDIARY_BANK
-    FROM stg1_d010069_dovetail_txn_file
+    FROM {{ source('brz', 'stg1_d010069_dovetail_txn_file') }}
+    WHERE ETL_LOAD_DATE = (SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_d010069_dovetail_txn_file') }} WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
 ),
 
+-- FIL_REMOVE_NULL_BANKS keeps a bank name only when that mapping column is not null.
 bank_names AS (
     SELECT BENEFICIARY_BANK AS FCRM_BANK_NAME
     FROM sq_stg1_d010069_dovetail_txn_file
@@ -66,6 +57,7 @@ lkp_dim_fcrm_bank_name AS (
     QUALIFY ROW_NUMBER() OVER (PARTITION BY FCRM_BANK_NAME ORDER BY FCRM_BANK_NAME) = 1
 ),
 
+-- FIL_KEEP_UNIQUE_RECORDS keeps names with no matching DIM_FCRM_BANK lookup row.
 new_banks AS (
     SELECT DISTINCT
         bank_names.FCRM_BANK_NAME
@@ -89,6 +81,7 @@ exp_format_data_vars AS (
     LEFT JOIN lkp_dim_fcrm_bank ON 1 = 1
 ),
 
+-- EXP_FORMAT_DATA: IIF(ISNULL(max id), NEXTVAL, max id + NEXTVAL).
 exp_format_data AS (
     SELECT
         exp_format_data_vars.*,
@@ -101,6 +94,7 @@ exp_format_data AS (
     FROM exp_format_data_vars
 ),
 
+-- Target column order from DIM_FCRM_BANK.
 final AS (
     SELECT
         exp_format_data.DIM_FCRM_BANK_ID AS DIM_FCRM_BANK_ID,

@@ -66,204 +66,55 @@ existing AS (
     {% endif %}
 ),
 
+-- Subtype inserts share the same new-key test. Mapping-specific constants stay on the call.
 checking_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        s.REMOTE_DEPOSIT_CAPTURE_YN AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_checking_account') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_checking_account', 's.REMOTE_DEPOSIT_CAPTURE_YN') }}
 ),
 
 saving_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        s.REMOTE_DEPOSIT_CAPTURE_YN AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_saving_account') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_saving_account', 's.REMOTE_DEPOSIT_CAPTURE_YN') }}
 ),
 
 cd_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        s.REMOTE_DEPOSIT_CAPTURE_YN AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_cd_account') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_cd_account', 's.REMOTE_DEPOSIT_CAPTURE_YN') }}
 ),
 
 master_line_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        'LOAN ' AS APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        'NYCB' AS BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        'NYCB' AS ORIGINAL_BANK_ABBR_NAME,
-        CAST(NULL AS VARCHAR) AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_master_line_account') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = 'NYCB'
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    -- Master line DIM_ACCOUNT insert sets application system and bank constants.
+    {{ hub_subtype_new(
+        'stg2_dim_master_line_account',
+        'CAST(NULL AS VARCHAR)',
+        applsystm_expr="'LOAN '",
+        bank_expr="'NYCB'",
+        original_bank_expr="'NYCB'",
+        join_bank_expr="'NYCB'"
+    ) }}
 ),
 
 safe_deposit_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        CAST(NULL AS VARCHAR) AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_safe_deposit_account') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_safe_deposit_account', 'CAST(NULL AS VARCHAR)') }}
 ),
 
 commercial_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        CAST(NULL AS VARCHAR) AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_commercial_loan_acct') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_commercial_loan_acct', 'CAST(NULL AS VARCHAR)') }}
 ),
 
 consumer_new AS (
-    SELECT
-        s.ACCOUNT_NUMBER,
-        s.ACCOUNT_TYPE_DESC,
-        s.LAST_UPDATE_DATE,
-        s.SOURCE_SYSTEM_NAME,
-        s.APPLSYSTM_CD,
-        s.CREATE_DATE,
-        CAST(NULL AS NUMBER) AS ACCT_OPENING_CHANNEL_NUMBER,
-        s.BANK_ABBR_NAME,
-        s.ACCOUNT_TYPE_CODE,
-        s.ORIGINAL_BANK_ABBR_NAME,
-        CAST(NULL AS VARCHAR) AS REMOTE_DEPOSIT_CAPTURE_YN_FLAG
-    FROM {{ ref('stg2_dim_consumer_loan_acct') }} s
-    LEFT JOIN existing e
-        ON e.ACCOUNT_NUMBER = s.ACCOUNT_NUMBER
-       {% if (var('scd_type', 1) | int) == 2 %}
-       AND {{ session_as_of_date(active=true, alias='e') }}
-       {% endif %}
-       AND e.ACCOUNT_TYPE_CODE = s.ACCOUNT_TYPE_CODE
-       AND e.BANK_ABBR_NAME = s.BANK_ABBR_NAME
-       AND e.SOURCE_SYSTEM_NAME = s.SOURCE_SYSTEM_NAME
-    WHERE e.ACCOUNT_NUMBER IS NULL
+    {{ hub_subtype_new('stg2_dim_consumer_loan_acct', 'CAST(NULL AS VARCHAR)') }}
 ),
 
-stg1_acctcommonloan_opndta AS (
-    SELECT
-        ACCOUNT,
-        MAJOR_TYPE,
-        MAJOR_DESCRIPTION,
-        SOURCE_SYSTEM_NAME,
-        ACCOUNT_STATUS,
-        ETL_LOAD_DATE,
-        AS_OF_DATE
-    FROM {{ source('brz', 'stg1_acctcommonloan_opndta') }}
-    WHERE ACCOUNT_STATUS NOT IN ('ORIG','APPR') and MAJOR_TYPE IN ('MTG')
-AND ETL_LOAD_DATE =
-(SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommonloan_opndta') }}
-  WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
-),
-
+-- m_INSERT_DIM_ACCOUNT_FOR_RES_MTG_LOAN source qualifier. Filter stays on the read.
 mtg_sq AS (
     SELECT
         ACCOUNT,
         MAJOR_TYPE,
         MAJOR_DESCRIPTION,
         SOURCE_SYSTEM_NAME
-    FROM stg1_acctcommonloan_opndta
+    FROM {{ source('brz', 'stg1_acctcommonloan_opndta') }}
+    WHERE ACCOUNT_STATUS NOT IN ('ORIG','APPR') and MAJOR_TYPE IN ('MTG')
+AND ETL_LOAD_DATE =
+(SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommonloan_opndta') }}
+  WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
 ),
 
 lkp_mtg_dim_account AS (
@@ -302,38 +153,22 @@ mtg_new AS (
     WHERE lkp_mtg_dim_account.ACCOUNT_NUMBER IS NULL
 ),
 
-stg1_acctcommon_opndta AS (
-    SELECT
-        ACCOUNT,
-        MAJOR_TYPE,
-        MAJOR_DESCRIPTION,
-        SOURCE_SYSTEM_NAME,
-        ETL_LOAD_DATE
-    FROM {{ source('brz', 'stg1_acctcommon_opndta') }}
-    WHERE MAJOR_TYPE IN ('GL','RR','RTMT','BKCK')
-AND SOURCE_SYSTEM_NAME = 'FISERVOD'
-AND ETL_LOAD_DATE = (SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommon_opndta') }})
-),
-
+-- m_INS_UPD_DIM_ACCOUNT_FOR_BSA_FCRM source qualifier. Filter stays on the read.
 bsa_sq AS (
     SELECT
         ACCOUNT,
         MAJOR_TYPE,
         MAJOR_DESCRIPTION,
         SOURCE_SYSTEM_NAME
-    FROM stg1_acctcommon_opndta
+    FROM {{ source('brz', 'stg1_acctcommon_opndta') }}
+    WHERE MAJOR_TYPE IN ('GL','RR','RTMT','BKCK')
+AND SOURCE_SYSTEM_NAME = 'FISERVOD'
+AND ETL_LOAD_DATE = (SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommon_opndta') }})
 ),
 
 lkp_stg1_acctuserdefined_opndta AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE SOURCE_SYSTEM_NAME = 'FISERVOD'
-AND USERFIELDCD = '6RDC'
-AND ETL_LOAD_DATE = (SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = '6RDC' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], '6RDC', extra_filter="SOURCE_SYSTEM_NAME = 'FISERVOD'") }}
 ),
 
 bsa_fmt AS (
@@ -393,6 +228,7 @@ bsa_classified AS (
        AND lkp_bsa_dim_account.ACCOUNT_TYPE_CODE = bsa_fmt.ACCOUNT_TYPE_CODE
 ),
 
+-- New hub rows from each subtype mapping, then the mortgage and BSA insert groups.
 new_rows AS (
     SELECT * FROM checking_new
     UNION ALL SELECT * FROM saving_new
@@ -430,6 +266,7 @@ lkp_max_dim_account AS (
     FROM existing
 ),
 
+-- Hub key: V_MAX_DIM_ACCOUNT_ID + NEXTVAL. ROW_NUMBER order is listed in ITEMS TO VERIFY.
 numbered AS (
     SELECT
         new_rows.*,

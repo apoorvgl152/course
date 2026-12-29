@@ -34,29 +34,7 @@
 }}
 
 WITH
-stg1_acctcommondeposit_opndta AS (
-    SELECT
-        ACCTCOMMONACCOUNT,
-        MAJOR_DESCRIPTION,
-        INTMETHCD,
-        INT_BASE,
-        LAST_STMT_PROD_DT,
-        ORIG_PERSON,
-        MAJOR_TYPE,
-        ACCT_STMT_CYCLE_CD,
-        ACCT_STMT_CYCLE_DESC,
-        RETIREMENT_YN,
-        ACCOUNT_STATUS,
-        ETL_LOAD_DATE,
-        SOURCE_SYSTEM_NAME
-    FROM {{ source('brz', 'stg1_acctcommondeposit_opndta') }}
-    WHERE ACCOUNT_STATUS NOT IN ('ORIG',  'APPR') and MAJOR_TYPE IN ('CK')
-AND ETL_LOAD_DATE = 
-(SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommondeposit_opndta') }}
-  WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
-AND SOURCE_SYSTEM_NAME = 'FISERVOD'
-),
-
+-- Source qualifier sq_stg1_acctcommondeposit_opndta: source filter stays on the read, and only the qualifier ports are projected.
 sq_stg1_acctcommondeposit_opndta AS (
     SELECT
         ACCTCOMMONACCOUNT,
@@ -69,143 +47,70 @@ sq_stg1_acctcommondeposit_opndta AS (
         ACCT_STMT_CYCLE_CD,
         ACCT_STMT_CYCLE_DESC,
         RETIREMENT_YN
-    FROM stg1_acctcommondeposit_opndta
+    FROM {{ source('brz', 'stg1_acctcommondeposit_opndta') }}
+    WHERE ACCOUNT_STATUS NOT IN ('ORIG',  'APPR') and MAJOR_TYPE IN ('CK')
+AND ETL_LOAD_DATE = 
+(SELECT MAX(ETL_LOAD_DATE) FROM {{ source('brz', 'stg1_acctcommondeposit_opndta') }}
+  WHERE AS_OF_DATE = TO_DATE({{ SESSION_AS_OF_DATE() }}, 'MM/DD/YYYY') )
+AND SOURCE_SYSTEM_NAME = 'FISERVOD'
 ),
 
 lkp_stg1_acctuserdefined_opndta AS (
-    SELECT
-        ACCTNBR,
-        USERFIELDVALUEDESC,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'ALTD'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'ALTD' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'USERFIELDVALUEDESC', 'VALUE'], 'ALTD') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_rdc AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = '6RDC'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = '6RDC' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], '6RDC') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_dadd AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'DADD'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'DADD' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'DADD') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_wasc AS (
-    SELECT
-        ACCTNBR,
-        USERFIELDVALUEDESC,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'WASC'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'WASC' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'USERFIELDVALUEDESC', 'VALUE'], 'WASC') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_osof AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'OSOF'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'OSOF' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'OSOF') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_csof AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'CSOF'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'CSOF' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'CSOF') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_bsof AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'BSOF'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'BSOF' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'BSOF') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_opoa AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'OPOA'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'OPOA' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'OPOA') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_cpoa AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'CPOA'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'CPOA' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'CPOA') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_bpoa AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'BPOA'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'BPOA' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'BPOA') }}
 ),
 
 lkp_stg1_acctuserdefined_opndta_bdd AS (
-    SELECT
-        ACCTNBR,
-        VALUE
-    FROM {{ source('brz', 'stg1_acctuserdefined_opndta') }}
-    WHERE etl_load_date = (select max(etl_load_date) from {{ source('brz', 'stg1_acctuserdefined_opndta') }})
-AND
-userfieldcd = 'BDD'
-    -- VERIFY MULTIPLE-MATCH POLICY
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY ACCTNBR ORDER BY ACCTNBR) = 1
+    -- Lookup userfieldcd = 'BDD' on the latest STG1_ACCTUSERDEFINED_OPNDTA load.
+    {{ lkp_acctuserdefined(['ACCTNBR', 'VALUE'], 'BDD') }}
 ),
 
+-- Connected lookups are left-joined to the source qualifier.
 sq_joined AS (
     SELECT
         sq_stg1_acctcommondeposit_opndta.*,
@@ -273,6 +178,7 @@ exp_format_output AS (
     FROM sq_joined
 ),
 
+-- Target column order from the Informatica target definition.
 final AS (
     SELECT
         exp_format_output.ACCOUNT_NUMBER AS ACCOUNT_NUMBER,

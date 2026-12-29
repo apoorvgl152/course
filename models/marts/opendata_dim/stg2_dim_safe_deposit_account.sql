@@ -18,7 +18,8 @@
 }}
 
 WITH
-stg1_sdb_info_opndta AS (
+-- Source qualifier sq_stg1_sdb_info_opndta: source filter stays on the read, and only the qualifier ports are projected.
+sq_stg1_sdb_info_opndta AS (
     SELECT
         ETL_LOAD_DATE,
         AS_OF_DATE,
@@ -88,71 +89,6 @@ and
 {{ source('brz', 'stg1_sdb_info_opndta') }}.ACCOUNT_STATUS not in ('APPR','ORIG')
 ),
 
-sq_stg1_sdb_info_opndta AS (
-    SELECT
-        ETL_LOAD_DATE,
-        AS_OF_DATE,
-        CLIENT_NBR,
-        PROD_DT,
-        ACCOUNT_NBR,
-        ACCOUNT_STATUS,
-        MAJOR_TYPE,
-        MINOR_TYPE,
-        PERS_NBR,
-        ORG_NBR,
-        BRANCH,
-        BRANCHNAME,
-        NESTNBR,
-        NEST_NAME,
-        SECTION_NUMBER,
-        SECTION_NAME,
-        BOX_NBR,
-        BOX_ID,
-        BOX_STAT_NBR,
-        BOX_STATUS,
-        BOX_BRANCH,
-        BOX_BRANCHNAME,
-        BOX_TYPE_NBR,
-        BOX_TYPE_DESC,
-        BOX_ACTION_NBR,
-        BOX_ACTION_DESC,
-        EFFDATE,
-        OWNER_NAME,
-        INTERNALYN,
-        ADDRESS_FORMAT,
-        TERMDATETIME,
-        ACCOUNT_DESC,
-        BAL_AMT,
-        BILLCALPERIODCD,
-        CALPERIODDESC,
-        BOX_NEXT_DUE_DATE,
-        BOX_CLOSE_DATE,
-        CLOSE_REASON_CD,
-        BOX_CLOSE_DESC,
-        BOX_ACTIVITY_NBR,
-        BOX_ACTIVITY_PERS_NBR,
-        BOX_ACTIVITY_DESC,
-        BOX_ACTIVITY_DATE,
-        TAX_BAL_AMT,
-        KEY_REPLACE_CHRG_AMT,
-        KEY_DEPOSIT_BAL_AMT,
-        MISC_CHRG_AMT,
-        DRILL_CHRG_AMT,
-        LATE_CHRG_BAL_AMT,
-        BOX_TYPE_ANNUAL_FEE_AMT,
-        TAX_ORG_NBR,
-        TAX_ORG_NAME,
-        TAX_TYPE,
-        TAX_PERCENT,
-        TAX_FLAT_AMOUNT,
-        TAX_EFFECTIVE_DATE,
-        TAX_INACTIVE_DATE,
-        DUE_DATE,
-        PAST_DUE_DAYS,
-        SOURCE_SYSTEM_NAME
-    FROM stg1_sdb_info_opndta
-),
-
 lkp_acctcommondeposit_auto_pay_account_type AS (
     SELECT
         ACCTCOMMONACCOUNT,
@@ -193,6 +129,7 @@ lkp_product_info AS (
     QUALIFY ROW_NUMBER() OVER (PARTITION BY MAJOR_TYPE ORDER BY MAJOR_TYPE) = 1
 ),
 
+-- Connected lookups are left-joined to the source qualifier.
 sq_joined AS (
     SELECT
         sq_stg1_sdb_info_opndta.*,
@@ -238,6 +175,7 @@ lkp_joined AS (
     LEFT JOIN lkp_acctcommondeposit_auto_pay_account_type_desc ON lkp_acctcommondeposit_auto_pay_account_type_desc.ACCTCOMMONACCOUNT = exp_format_output.LKP_ACCTSUBACCTALLOT_AUTO_PAY_ACCOUNT_NUMBER__ACCTNBR
 ),
 
+-- Target column order from the Informatica target definition.
 final AS (
     SELECT
         lkp_joined.ACCOUNT_NBR AS ACCOUNT_NUMBER,

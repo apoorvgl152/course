@@ -1,6 +1,8 @@
 {# As-of date and active-record predicate live in this macro.
    No-arg call returns the quoted session date used by TO_DATE(..., 'MM/DD/YYYY').
-   Pass active=true to also restrict Type 2 rows to the current version. #}
+   That replaces the Informatica parameter '$$AS_OF_DATE'.
+   Pass active=true to restrict Type 2 rows to the current version as of that date.
+   alias qualifies the history columns when the predicate is used in a join. #}
 {% macro session_as_of_date(active=false, current_flag_column='CURRENT_FLAG', alias=none) %}
     {%- set prefix = (alias ~ '.') if alias else '' -%}
     {%- if active -%}
