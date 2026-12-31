@@ -85,7 +85,10 @@ lkp_tax_customer_org AS (
     QUALIFY ROW_NUMBER() OVER (PARTITION BY CUSTOMER_NUMBER ORDER BY CUSTOMER_NUMBER) = 1
 ),
 
--- Session 1: person tax-owner update. Lookup policy is Use All Values on DIM_ACCOUNT_ID.
+-- Session 1: person tax-owner update.
+-- Use All Values returns every xref row for the looked-up DIM_ACCOUNT_ID.
+-- The update key is that xref row's DIM_ACCOUNT_ID and DIM_CUSTOMER_ID.
+-- A missed customer lookup still updates those xref rows. The flag comparison is then not equal, so the flag is N.
 tax_pers_updates AS (
     SELECT
         prior_rows.DIM_ACCOUNT_ID,
@@ -100,7 +103,7 @@ tax_pers_updates AS (
     INNER JOIN lkp_tax_account
         ON lkp_tax_account.ACCOUNT_NUMBER = TO_VARCHAR(sq.ACCOUNT)
        AND lkp_tax_account.ACCOUNT_TYPE_CODE = sq.MAJOR_TYPE
-    INNER JOIN lkp_tax_customer_pers
+    LEFT JOIN lkp_tax_customer_pers
         ON lkp_tax_customer_pers.CUSTOMER_NUMBER = TO_VARCHAR(sq.PERSNBR)
     INNER JOIN prior_rows
         ON prior_rows.DIM_ACCOUNT_ID = lkp_tax_account.DIM_ACCOUNT_ID
@@ -137,6 +140,7 @@ after_pers AS (
 ),
 
 -- Session 2: organization tax-owner update. Runs after the person update.
+-- Same Use All Values lookup and flag expression as the person update.
 tax_org_updates AS (
     SELECT
         after_pers.DIM_ACCOUNT_ID,
@@ -151,7 +155,7 @@ tax_org_updates AS (
     INNER JOIN lkp_tax_account
         ON lkp_tax_account.ACCOUNT_NUMBER = TO_VARCHAR(sq.ACCOUNT)
        AND lkp_tax_account.ACCOUNT_TYPE_CODE = sq.MAJOR_TYPE
-    INNER JOIN lkp_tax_customer_org
+    LEFT JOIN lkp_tax_customer_org
         ON lkp_tax_customer_org.CUSTOMER_NUMBER = TO_VARCHAR(sq.ORG_NBR)
     INNER JOIN after_pers
         ON after_pers.DIM_ACCOUNT_ID = lkp_tax_account.DIM_ACCOUNT_ID
