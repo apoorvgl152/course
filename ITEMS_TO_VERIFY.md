@@ -59,16 +59,6 @@ The supplied FCRM file `wf_INSERT_DIM_FCRM_BANK_2__9d6f.txt` defines a different
 
 - `schema(1).yml` was not present in the repository or the uploaded files. The project source file reviewed was `models/schema.yml`.
 
-## Dimension conversion notes
-
-- `wf_DIM_ACCOUNT` loads `TXG_DIM_DLY_RES_MTG_LOAN_ACCT`. The existing model is `txg_dim_dly_res_mtg_loan_acct`. No separate `DIM_DLY_RES_MTG_LOAN_ACCT` target is defined in that workflow.
-- `DIM_FCRM_BANK` is already modeled as `dim_fcrm_bank` from `STG1_D010069_DOVETAIL_TXN_FILE`.
-- `STG1_EXTINTFVARFROMTO_OPNDTA` is a lookup in the role workflow. The XML has no `SOURCE` definition for it. The Stage 2 model reads the lookup columns named on the lookup transformation.
-- Deposit role lookup `LKP_STG1_ACCTACCTROLEPERS_OPNDTA` is called with account and person, but the lookup condition is `PERSNBR = I_PERSNBR`.
-- Tax-flag update mappings write `DIM_ACCOUNT_ID` and `DIM_CUSTOMER_ID` and do not map `ACCOUNT_ROLE_CODE`.
-- Dynamic lookups say Report Error on multiple match. The models keep one row and mark `-- VERIFY MULTIPLE-MATCH POLICY`.
-- Lookup mappings do not add a Type 2 current-record filter. Type 2 runs still compare against the current dimension row inside the dimension models.
-
 ## Existing Stage 1 models reviewed
 
 These models match the Informatica source definitions, including original column spelling and order. They were left unchanged.
