@@ -8,6 +8,9 @@ sources:
       - name: stg1_acctcommondeposit_opndta
       - name: stg1_acctcommonloan_opndta
       - name: stg1_acctcommon_opndta
+      - name: stg1_acctacctroleorg_opndta
+      - name: stg1_acctacctrolepers_opndta
+      - name: stg1_persperstyp_opndta
       - name: stg1_acctgroupview_opndta
       - name: stg1_acctlnrepplnoptint_opndta
       - name: stg1_acctpmthist_opndta
@@ -23,8 +26,12 @@ sources:
       - name: stg1_ng_mie_analys_trkhst_mie
       - name: stg1_pmttyp_opndta
       - name: stg1_sdb_info_opndta
+      - name: stg1_extintfvarfromto_opndta
   - name: dimdw
     description: Dimension warehouse tables referenced by lookups and not built in this project.
     schema: dimdw
     tables:
       - name: dim_date
+      - name: dim_customer
+      - name: dim_customer_relationship
+      - name: dim_person_type_vw

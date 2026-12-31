@@ -1,0 +1,1429 @@
+version: 2
+
+models:
+  - name: stg1_acctacctroleorg_opndta
+    description: Stage 1 source model for STG1_ACCTACCTROLEORG_OPNDTA used by wf_DIM_ACCT_CUST_ROLE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: acctnbr
+        description: Informatica source column ACCTNBR.
+      - name: acctrolecd
+        description: Informatica source column ACCTROLECD.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: orgnbr
+        description: Informatica source column ORGNBR.
+      - name: inactivedate
+        description: Informatica source column INACTIVEDATE.
+      - name: datelastmaint
+        description: Informatica source column DATELASTMAINT.
+      - name: loanlbltypct
+        description: Informatica source column LOANLBLTYPCT.
+      - name: loanlbltyamt
+        description: Informatica source column LOANLBLTYAMT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.
+  - name: stg1_acctacctrolepers_opndta
+    description: Stage 1 source model for STG1_ACCTACCTROLEPERS_OPNDTA used by wf_DIM_ACCT_CUST_ROLE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: acctnbr
+        description: Informatica source column ACCTNBR.
+      - name: acctrolecd
+        description: Informatica source column ACCTROLECD.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: persnbr
+        description: Informatica source column PERSNBR.
+      - name: inactivedate
+        description: Informatica source column INACTIVEDATE.
+      - name: datelastmaint
+        description: Informatica source column DATELASTMAINT.
+      - name: loanlbltypct
+        description: Informatica source column LOANLBLTYPCT.
+      - name: loanlbltyamt
+        description: Informatica source column LOANLBLTYAMT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.
+  - name: stg1_acctcommondeposit_opndta
+    description: Stage 1 source model for STG1_ACCTCOMMONDEPOSIT_OPNDTA used by wf_DIM_ACCT_CUST_ROLE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: client_nbr
+        description: Informatica source column CLIENT_NBR.
+      - name: acctcommonaccount
+        description: Informatica source column ACCTCOMMONACCOUNT.
+      - name: major_type
+        description: Informatica source column MAJOR_TYPE.
+      - name: minor_type
+        description: Informatica source column MINOR_TYPE.
+      - name: major_description
+        description: Informatica source column MAJOR_DESCRIPTION.
+      - name: account_status
+        description: Informatica source column ACCOUNT_STATUS.
+      - name: branch
+        description: Informatica source column BRANCH.
+      - name: bank
+        description: Informatica source column BANK.
+      - name: maturity_date
+        description: Informatica source column MATURITY_DATE.
+      - name: term
+        description: Informatica source column TERM.
+      - name: contract_date
+        description: Informatica source column CONTRACT_DATE.
+      - name: org_nbr
+        description: Informatica source column ORG_NBR.
+      - name: persnbr
+        description: Informatica source column PERSNBR.
+      - name: balance
+        description: Informatica source column BALANCE.
+      - name: calctypcd
+        description: Informatica source column CALCTYPCD.
+      - name: compoundcalpercd
+        description: Informatica source column COMPOUNDCALPERCD.
+      - name: daysmethcd
+        description: Informatica source column DAYSMETHCD.
+      - name: intmethcd
+        description: Informatica source column INTMETHCD.
+      - name: intmincalcbaltypcd
+        description: Informatica source column INTMINCALCBALTYPCD.
+      - name: ratetypcd
+        description: Informatica source column RATETYPCD.
+      - name: int_base
+        description: Informatica source column INT_BASE.
+      - name: intminbalamt
+        description: Informatica source column INTMINBALAMT.
+      - name: owner_name
+        description: Informatica source column OWNER_NAME.
+      - name: owner_sort_name
+        description: Informatica source column OWNER_SORT_NAME.
+      - name: owner_tax_id
+        description: Informatica source column OWNER_TAX_ID.
+      - name: address
+        description: Informatica source column ADDRESS.
+      - name: address_2
+        description: Informatica source column ADDRESS_2.
+      - name: city
+        description: Informatica source column CITY.
+      - name: state
+        description: Informatica source column STATE.
+      - name: zip
+        description: Informatica source column ZIP.
+      - name: zip_sufffix
+        description: Informatica source column ZIP_SUFFFIX.
+      - name: ctrycd
+        description: Informatica source column CTRYCD.
+      - name: pers_nbr
+        description: Informatica source column PERS_NBR.
+      - name: date_of_birth
+        description: Informatica source column DATE_OF_BIRTH.
+      - name: date_of_death
+        description: Informatica source column DATE_OF_DEATH.
+      - name: sic_code
+        description: Informatica source column SIC_CODE.
+      - name: owner_bal
+        description: Informatica source column OWNER_BAL.
+      - name: educlevdesc
+        description: Informatica source column EDUCLEVDESC.
+      - name: incomelevlow
+        description: Informatica source column INCOMELEVLOW.
+      - name: incomelevhigh
+        description: Informatica source column INCOMELEVHIGH.
+      - name: occptndesc
+        description: Informatica source column OCCPTNDESC.
+      - name: crdesc
+        description: Informatica source column CRDESC.
+      - name: nbrdepnd
+        description: Informatica source column NBRDEPND.
+      - name: minor_description
+        description: Informatica source column MINOR_DESCRIPTION.
+      - name: titleyn
+        description: Informatica source column TITLEYN.
+      - name: taxowneryn
+        description: Informatica source column TAXOWNERYN.
+      - name: nontaxowneryn
+        description: Informatica source column NONTAXOWNERYN.
+      - name: mailtypcd
+        description: Informatica source column MAILTYPCD.
+      - name: mailaddrusecd
+        description: Informatica source column MAILADDRUSECD.
+      - name: int_rate
+        description: Informatica source column INT_RATE.
+      - name: curr_dt
+        description: Informatica source column CURR_DT.
+      - name: wrn_ind
+        description: Informatica source column WRN_IND.
+      - name: mngmt_hold_ind
+        description: Informatica source column MNGMT_HOLD_IND.
+      - name: acctdepositaccount
+        description: Informatica source column ACCTDEPOSITACCOUNT.
+      - name: trans_yn
+        description: Informatica source column TRANS_YN.
+      - name: stmt_yn
+        description: Informatica source column STMT_YN.
+      - name: mmyn
+        description: Informatica source column MMYN.
+      - name: passbook_yn
+        description: Informatica source column PASSBOOK_YN.
+      - name: retirement_yn
+        description: Informatica source column RETIREMENT_YN.
+      - name: source_of_funds
+        description: Informatica source column SOURCE_OF_FUNDS.
+      - name: ytd_int
+        description: Informatica source column YTD_INT.
+      - name: ytd_pen
+        description: Informatica source column YTD_PEN.
+      - name: ytd_amt_fwth
+        description: Informatica source column YTD_AMT_FWTH.
+      - name: ytd_amt_swth
+        description: Informatica source column YTD_AMT_SWTH.
+      - name: close_reason_code
+        description: Informatica source column CLOSE_REASON_CODE.
+      - name: date_last_contact
+        description: Informatica source column DATE_LAST_CONTACT.
+      - name: date_last_maint
+        description: Informatica source column DATE_LAST_MAINT.
+      - name: acct_cycle_cd
+        description: Informatica source column ACCT_CYCLE_CD.
+      - name: earnings_cal_period_code
+        description: Informatica source column EARNINGS_CAL_PERIOD_CODE.
+      - name: next_earning_date
+        description: Informatica source column NEXT_EARNING_DATE.
+      - name: number_of_nsf
+        description: Informatica source column NUMBER_OF_NSF.
+      - name: rtmt_plan_type_code
+        description: Informatica source column RTMT_PLAN_TYPE_CODE.
+      - name: rtmt_plan_cat_code
+        description: Informatica source column RTMT_PLAN_CAT_CODE.
+      - name: orig_bal_amt
+        description: Informatica source column ORIG_BAL_AMT.
+      - name: orig_person
+        description: Informatica source column ORIG_PERSON.
+      - name: int_rt
+        description: Informatica source column INT_RT.
+      - name: dep_mngmt_hold_ind
+        description: Informatica source column DEP_MNGMT_HOLD_IND.
+      - name: statiscountucf
+        description: Informatica source column STATISCOUNTUCF.
+      - name: statiscountnsf
+        description: Informatica source column STATISCOUNTNSF.
+      - name: branchname
+        description: Informatica source column BRANCHNAME.
+      - name: orig_dt
+        description: Informatica source column ORIG_DT.
+      - name: atmdebitcardind
+        description: Informatica source column ATMDEBITCARDIND.
+      - name: telephonebankingind
+        description: Informatica source column TELEPHONEBANKINGIND.
+      - name: internetbankingind
+        description: Informatica source column INTERNETBANKINGIND.
+      - name: owndesc
+        description: Informatica source column OWNDESC.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: closed_dt
+        description: Informatica source column CLOSED_DT.
+      - name: active_dt
+        description: Informatica source column ACTIVE_DT.
+      - name: calcschednbr
+        description: Informatica source column CALCSCHEDNBR.
+      - name: curr_dep_accr_int_amt
+        description: Informatica source column CURR_DEP_ACCR_INT_AMT.
+      - name: curr_dep_accr_eff_dt
+        description: Informatica source column CURR_DEP_ACCR_EFF_DT.
+      - name: first_renewal_dt
+        description: Informatica source column FIRST_RENEWAL_DT.
+      - name: ira_bank_wth_pct
+        description: Informatica source column IRA_BANK_WTH_PCT.
+      - name: ira_wth_pct
+        description: Informatica source column IRA_WTH_PCT.
+      - name: last_renewal_dt
+        description: Informatica source column LAST_RENEWAL_DT.
+      - name: max_od_limit_amt
+        description: Informatica source column MAX_OD_LIMIT_AMT.
+      - name: last_od_dt
+        description: Informatica source column LAST_OD_DT.
+      - name: first_od_dt
+        description: Informatica source column FIRST_OD_DT.
+      - name: imageyn
+        description: Informatica source column IMAGEYN.
+      - name: truncateyn
+        description: Informatica source column TRUNCATEYN.
+      - name: act_int_cycle_cd
+        description: Informatica source column ACT_INT_CYCLE_CD.
+      - name: acct_stmt_cycle_cd
+        description: Informatica source column ACCT_STMT_CYCLE_CD.
+      - name: owner_tax_id_numeric
+        description: Informatica source column OWNER_TAX_ID_NUMERIC.
+      - name: addr_line_1_acct
+        description: Informatica source column ADDR_LINE_1_ACCT.
+      - name: addr_line_2_acct
+        description: Informatica source column ADDR_LINE_2_ACCT.
+      - name: city_acct
+        description: Informatica source column CITY_ACCT.
+      - name: state_acct
+        description: Informatica source column STATE_ACCT.
+      - name: zip_acct
+        description: Informatica source column ZIP_ACCT.
+      - name: ctrycd_acct
+        description: Informatica source column CTRYCD_ACCT.
+      - name: last_stmt_prod_dt
+        description: Informatica source column LAST_STMT_PROD_DT.
+      - name: last_stmt_bal_amt
+        description: Informatica source column LAST_STMT_BAL_AMT.
+      - name: ytd_irawth_amt
+        description: Informatica source column YTD_IRAWTH_AMT.
+      - name: draw_flg
+        description: Informatica source column DRAW_FLG.
+      - name: ytd_avgbalamt
+        description: Informatica source column YTD_AVGBALAMT.
+      - name: qtd_avgbalamt
+        description: Informatica source column QTD_AVGBALAMT.
+      - name: mtd_avgbalamt
+        description: Informatica source column MTD_AVGBALAMT.
+      - name: ytd_avgcolbalamt
+        description: Informatica source column YTD_AVGCOLBALAMT.
+      - name: qtd_avgcolbalamt
+        description: Informatica source column QTD_AVGCOLBALAMT.
+      - name: mtd_avgcolbalamt
+        description: Informatica source column MTD_AVGCOLBALAMT.
+      - name: rtmt_plan_nbr
+        description: Informatica source column RTMT_PLAN_NBR.
+      - name: stmt_acct_nbr
+        description: Informatica source column STMT_ACCT_NBR.
+      - name: acct_stmt_cycle_desc
+        description: Informatica source column ACCT_STMT_CYCLE_DESC.
+      - name: close_reason_desc
+        description: Informatica source column CLOSE_REASON_DESC.
+      - name: sic_cd
+        description: Informatica source column SIC_CD.
+      - name: sic_cd_desc
+        description: Informatica source column SIC_CD_DESC.
+      - name: sic_sub_cd
+        description: Informatica source column SIC_SUB_CD.
+      - name: sic_sub_cd_desc
+        description: Informatica source column SIC_SUB_CD_DESC.
+      - name: naics_industry_cd
+        description: Informatica source column NAICS_INDUSTRY_CD.
+      - name: naics_industry_desc
+        description: Informatica source column NAICS_INDUSTRY_DESC.
+      - name: naics_subgroup_cd
+        description: Informatica source column NAICS_SUBGROUP_CD.
+      - name: naics_subgroup_desc
+        description: Informatica source column NAICS_SUBGROUP_DESC.
+      - name: naics_group_cd
+        description: Informatica source column NAICS_GROUP_CD.
+      - name: naics_group_desc
+        description: Informatica source column NAICS_GROUP_DESC.
+      - name: naics_subsector_cd
+        description: Informatica source column NAICS_SUBSECTOR_CD.
+      - name: naics_subsector_desc
+        description: Informatica source column NAICS_SUBSECTOR_DESC.
+      - name: naics_sector_cd
+        description: Informatica source column NAICS_SECTOR_CD.
+      - name: naics_sector_desc
+        description: Informatica source column NAICS_SECTOR_DESC.
+      - name: last_deposit_dt
+        description: Informatica source column LAST_DEPOSIT_DT.
+      - name: last_deposit_amt
+        description: Informatica source column LAST_DEPOSIT_AMT.
+      - name: stmt_deliv_mthd_cd
+        description: Informatica source column STMT_DELIV_MTHD_CD.
+      - name: ira_wth_eff_dt
+        description: Informatica source column IRA_WTH_EFF_DT.
+      - name: ira_min_int_wth_amt
+        description: Informatica source column IRA_MIN_INT_WTH_AMT.
+      - name: ira_wth_inactive_dt
+        description: Informatica source column IRA_WTH_INACTIVE_DT.
+      - name: rtmtplantypcd
+        description: Informatica source column RTMTPLANTYPCD.
+      - name: rtmtplancatcd
+        description: Informatica source column RTMTPLANCATCD.
+      - name: hsa_employer_id_nbr
+        description: Informatica source column HSA_EMPLOYER_ID_NBR.
+      - name: member_agree_nbr
+        description: Informatica source column MEMBER_AGREE_NBR.
+      - name: hsa_ext_employer_id_nbr
+        description: Informatica source column HSA_EXT_EMPLOYER_ID_NBR.
+      - name: hsa_tpa_org_id_nbr
+        description: Informatica source column HSA_TPA_ORG_ID_NBR.
+      - name: hsa_ext_tpa_id_nbr
+        description: Informatica source column HSA_EXT_TPA_ID_NBR.
+      - name: hsa_rtmt_plan_acct_nbr
+        description: Informatica source column HSA_RTMT_PLAN_ACCT_NBR.
+      - name: hsa_employee_id_nbr
+        description: Informatica source column HSA_EMPLOYEE_ID_NBR.
+      - name: hsa_source_cd
+        description: Informatica source column HSA_SOURCE_CD.
+      - name: hsa_source_cd_desc
+        description: Informatica source column HSA_SOURCE_CD_DESC.
+      - name: hsa_pending_buy_amt
+        description: Informatica source column HSA_PENDING_BUY_AMT.
+      - name: ntl_cr_union_agency_cat_cd
+        description: Informatica source column NTL_CR_UNION_AGENCY_CAT_CD.
+      - name: acct_desc
+        description: Informatica source column ACCT_DESC.
+      - name: addr_format_cd
+        description: Informatica source column ADDR_FORMAT_CD.
+      - name: prev_int_rt
+        description: Informatica source column PREV_INT_RT.
+      - name: curr_stat_effdate
+        description: Informatica source column CURR_STAT_EFFDATE.
+      - name: federal_wth_eff_dt
+        description: Informatica source column FEDERAL_WTH_EFF_DT.
+      - name: federal_wth_inactive_dt
+        description: Informatica source column FEDERAL_WTH_INACTIVE_DT.
+      - name: federal_wth_override_pct
+        description: Informatica source column FEDERAL_WTH_OVERRIDE_PCT.
+      - name: federal_wth_override_amt
+        description: Informatica source column FEDERAL_WTH_OVERRIDE_AMT.
+      - name: federal_wth_inst_pct
+        description: Informatica source column FEDERAL_WTH_INST_PCT.
+      - name: state_wth_eff_dt
+        description: Informatica source column STATE_WTH_EFF_DT.
+      - name: state_wth_inactive_dt
+        description: Informatica source column STATE_WTH_INACTIVE_DT.
+      - name: state_wth_override_pct
+        description: Informatica source column STATE_WTH_OVERRIDE_PCT.
+      - name: state_wth_override_amt
+        description: Informatica source column STATE_WTH_OVERRIDE_AMT.
+      - name: state_wth_inst_pct
+        description: Informatica source column STATE_WTH_INST_PCT.
+      - name: rege_od_svc_opt_in_flg
+        description: Informatica source column REGE_OD_SVC_OPT_IN_FLG.
+      - name: profit_value_amt
+        description: Informatica source column PROFIT_VALUE_AMT.
+      - name: avail_bal_amt
+        description: Informatica source column AVAIL_BAL_AMT.
+      - name: stmt_ctd_avg_bal_amt
+        description: Informatica source column STMT_CTD_AVG_BAL_AMT.
+      - name: prior_stmt_ctd_avg_bal_amt
+        description: Informatica source column PRIOR_STMT_CTD_AVG_BAL_AMT.
+      - name: acct_stmt_inactive_dt
+        description: Informatica source column ACCT_STMT_INACTIVE_DT.
+      - name: inst_close_out_reason
+        description: Informatica source column INST_CLOSE_OUT_REASON.
+      - name: passbook_bal_amt
+        description: Informatica source column PASSBOOK_BAL_AMT.
+      - name: orig_term
+        description: Informatica source column ORIG_TERM.
+      - name: lease_wth_eff_dt
+        description: Informatica source column LEASE_WTH_EFF_DT.
+      - name: lease_wth_inactive_dt
+        description: Informatica source column LEASE_WTH_INACTIVE_DT.
+      - name: lease_wth_override_pct
+        description: Informatica source column LEASE_WTH_OVERRIDE_PCT.
+      - name: lease_wth_override_amt
+        description: Informatica source column LEASE_WTH_OVERRIDE_AMT.
+      - name: lease_wth_inst_pct
+        description: Informatica source column LEASE_WTH_INST_PCT.
+      - name: tax_owner_home_ph_nbr
+        description: Informatica source column TAX_OWNER_HOME_PH_NBR.
+      - name: tax_owner_bus_ph_nbr
+        description: Informatica source column TAX_OWNER_BUS_PH_NBR.
+      - name: rate_index_dt
+        description: Informatica source column RATE_INDEX_DT.
+      - name: acct_off_nbr
+        description: Informatica source column ACCT_OFF_NBR.
+      - name: acct_off_name
+        description: Informatica source column ACCT_OFF_NAME.
+      - name: chg_off_bal_amt
+        description: Informatica source column CHG_OFF_BAL_AMT.
+      - name: roll_6mo_avgbalamt
+        description: Informatica source column ROLL_6MO_AVGBALAMT.
+      - name: roll_6mo_avgcolbalamt
+        description: Informatica source column ROLL_6MO_AVGCOLBALAMT.
+      - name: last_transaction_dt
+        description: Informatica source column LAST_TRANSACTION_DT.
+      - name: orig_term_in_mths
+        description: Informatica source column ORIG_TERM_IN_MTHS.
+      - name: curr_term_in_mths
+        description: Informatica source column CURR_TERM_IN_MTHS.
+      - name: mtd_int_amt
+        description: Informatica source column MTD_INT_AMT.
+      - name: mail_typ_cd_desc
+        description: Informatica source column MAIL_TYP_CD_DESC.
+      - name: rbal_prin_bal_amt
+        description: Informatica source column RBAL_PRIN_BAL_AMT.
+      - name: escheatment_yn
+        description: Informatica source column ESCHEATMENT_YN.
+      - name: escheatment_dt
+        description: Informatica source column ESCHEATMENT_DT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.
+  - name: stg1_acctcommonloan_opndta
+    description: Stage 1 source model for STG1_ACCTCOMMONLOAN_OPNDTA used by wf_DIM_ACCT_CUST_ROLE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: client_nbr
+        description: Informatica source column CLIENT_NBR.
+      - name: account
+        description: Informatica source column ACCOUNT.
+      - name: major_type
+        description: Informatica source column MAJOR_TYPE.
+      - name: minor_type
+        description: Informatica source column MINOR_TYPE.
+      - name: major_description
+        description: Informatica source column MAJOR_DESCRIPTION.
+      - name: account_status
+        description: Informatica source column ACCOUNT_STATUS.
+      - name: branch
+        description: Informatica source column BRANCH.
+      - name: bank
+        description: Informatica source column BANK.
+      - name: maturity_date
+        description: Informatica source column MATURITY_DATE.
+      - name: term
+        description: Informatica source column TERM.
+      - name: contract_date
+        description: Informatica source column CONTRACT_DATE.
+      - name: org_nbr
+        description: Informatica source column ORG_NBR.
+      - name: persnbr
+        description: Informatica source column PERSNBR.
+      - name: balance
+        description: Informatica source column BALANCE.
+      - name: calctypcd
+        description: Informatica source column CALCTYPCD.
+      - name: compoundcalpercd
+        description: Informatica source column COMPOUNDCALPERCD.
+      - name: daysmethcd
+        description: Informatica source column DAYSMETHCD.
+      - name: intmethcd
+        description: Informatica source column INTMETHCD.
+      - name: intmincalcbaltypcd
+        description: Informatica source column INTMINCALCBALTYPCD.
+      - name: ratetypcd
+        description: Informatica source column RATETYPCD.
+      - name: int_base
+        description: Informatica source column INT_BASE.
+      - name: intminbalamt
+        description: Informatica source column INTMINBALAMT.
+      - name: owner_name
+        description: Informatica source column OWNER_NAME.
+      - name: owner_sort_name
+        description: Informatica source column OWNER_SORT_NAME.
+      - name: owner_tax_id
+        description: Informatica source column OWNER_TAX_ID.
+      - name: address
+        description: Informatica source column ADDRESS.
+      - name: address_2
+        description: Informatica source column ADDRESS_2.
+      - name: city
+        description: Informatica source column CITY.
+      - name: state
+        description: Informatica source column STATE.
+      - name: zip
+        description: Informatica source column ZIP.
+      - name: zip_suffix
+        description: Informatica source column ZIP_SUFFIX.
+      - name: ctrycd
+        description: Informatica source column CTRYCD.
+      - name: pers_nbr
+        description: Informatica source column PERS_NBR.
+      - name: date_of_birth
+        description: Informatica source column DATE_OF_BIRTH.
+      - name: date_of_death
+        description: Informatica source column DATE_OF_DEATH.
+      - name: sic_code
+        description: Informatica source column SIC_CODE.
+      - name: owner_bal
+        description: Informatica source column OWNER_BAL.
+      - name: educlevdesc
+        description: Informatica source column EDUCLEVDESC.
+      - name: incomelevlow
+        description: Informatica source column INCOMELEVLOW.
+      - name: incomelevhigh
+        description: Informatica source column INCOMELEVHIGH.
+      - name: occptndesc
+        description: Informatica source column OCCPTNDESC.
+      - name: crdesc
+        description: Informatica source column CRDESC.
+      - name: nbrdepnd
+        description: Informatica source column NBRDEPND.
+      - name: minor_description
+        description: Informatica source column MINOR_DESCRIPTION.
+      - name: titleyn
+        description: Informatica source column TITLEYN.
+      - name: taxowneryn
+        description: Informatica source column TAXOWNERYN.
+      - name: nontaxowneryn
+        description: Informatica source column NONTAXOWNERYN.
+      - name: mailtypcd
+        description: Informatica source column MAILTYPCD.
+      - name: mailaddrusecd
+        description: Informatica source column MAILADDRUSECD.
+      - name: int_rate
+        description: Informatica source column INT_RATE.
+      - name: curr_dt
+        description: Informatica source column CURR_DT.
+      - name: wrn_ind
+        description: Informatica source column WRN_IND.
+      - name: mngmt_hold_ind
+        description: Informatica source column MNGMT_HOLD_IND.
+      - name: accountloan
+        description: Informatica source column ACCOUNTLOAN.
+      - name: purpose_code
+        description: Informatica source column PURPOSE_CODE.
+      - name: lnqualitycd
+        description: Informatica source column LNQUALITYCD.
+      - name: fdiccatcd
+        description: Informatica source column FDICCATCD.
+      - name: fhlbcatcd
+        description: Informatica source column FHLBCATCD.
+      - name: pmtmethcd
+        description: Informatica source column PMTMETHCD.
+      - name: occloancatcd
+        description: Informatica source column OCCLOANCATCD.
+      - name: otsloancatcd
+        description: Informatica source column OTSLOANCATCD.
+      - name: date1stpmtdue
+        description: Informatica source column DATE1STPMTDUE.
+      - name: gracedays
+        description: Informatica source column GRACEDAYS.
+      - name: nextduedate
+        description: Informatica source column NEXTDUEDATE.
+      - name: nextpmtchangedate
+        description: Informatica source column NEXTPMTCHANGEDATE.
+      - name: demandyn
+        description: Informatica source column DEMANDYN.
+      - name: restructuredyn
+        description: Informatica source column RESTRUCTUREDYN.
+      - name: creditreporttypcd
+        description: Informatica source column CREDITREPORTTYPCD.
+      - name: notreyn
+        description: Informatica source column NOTREYN.
+      - name: esccompmth
+        description: Informatica source column ESCCOMPMTH.
+      - name: loansourcecd
+        description: Informatica source column LOANSOURCECD.
+      - name: balloonyn
+        description: Informatica source column BALLOONYN.
+      - name: loanlosscatcd
+        description: Informatica source column LOANLOSSCATCD.
+      - name: totalpctsold
+        description: Informatica source column TOTALPCTSOLD.
+      - name: invrconformyn
+        description: Informatica source column INVRCONFORMYN.
+      - name: riskratingcd
+        description: Informatica source column RISKRATINGCD.
+      - name: billadvanceyn
+        description: Informatica source column BILLADVANCEYN.
+      - name: ratechangerecalcpmtyn
+        description: Informatica source column RATECHANGERECALCPMTYN.
+      - name: loanagencycd
+        description: Informatica source column LOANAGENCYCD.
+      - name: currduedate
+        description: Informatica source column CURRDUEDATE.
+      - name: slpcd
+        description: Informatica source column SLPCD.
+      - name: cracatcd
+        description: Informatica source column CRACATCD.
+      - name: lastreviewdate
+        description: Informatica source column LASTREVIEWDATE.
+      - name: marginfixed
+        description: Informatica source column MARGINFIXED.
+      - name: marginpct
+        description: Informatica source column MARGINPCT.
+      - name: maxratechangeup
+        description: Informatica source column MAXRATECHANGEUP.
+      - name: minratechangeup
+        description: Informatica source column MINRATECHANGEUP.
+      - name: minintrate
+        description: Informatica source column MININTRATE.
+      - name: maxintrate
+        description: Informatica source column MAXINTRATE.
+      - name: capitalizeintyn
+        description: Informatica source column CAPITALIZEINTYN.
+      - name: amortterm
+        description: Informatica source column AMORTTERM.
+      - name: ratechangerndmethcd
+        description: Informatica source column RATECHANGERNDMETHCD.
+      - name: pmtchangerndmethcd
+        description: Informatica source column PMTCHANGERNDMETHCD.
+      - name: minratechangedown
+        description: Informatica source column MINRATECHANGEDOWN.
+      - name: maxratechangedown
+        description: Informatica source column MAXRATECHANGEDOWN.
+      - name: negamortallowedyn
+        description: Informatica source column NEGAMORTALLOWEDYN.
+      - name: adjusttermyn
+        description: Informatica source column ADJUSTTERMYN.
+      - name: pmtchangecalpercd
+        description: Informatica source column PMTCHANGECALPERCD.
+      - name: orig_bal
+        description: Informatica source column ORIG_BAL.
+      - name: orig_person
+        description: Informatica source column ORIG_PERSON.
+      - name: int_rt
+        description: Informatica source column INT_RT.
+      - name: last_active_dt
+        description: Informatica source column LAST_ACTIVE_DT.
+      - name: creditlimit
+        description: Informatica source column CREDITLIMIT.
+      - name: contract_amt
+        description: Informatica source column CONTRACT_AMT.
+      - name: pmi
+        description: Informatica source column PMI.
+      - name: amt_disb
+        description: Informatica source column AMT_DISB.
+      - name: annual_nextearndt
+        description: Informatica source column ANNUAL_NEXTEARNDT.
+      - name: defcost_nextearndt
+        description: Informatica source column DEFCOST_NEXTEARNDT.
+      - name: deffee_nextearndt
+        description: Informatica source column DEFFEE_NEXTEARNDT.
+      - name: escrow_balance
+        description: Informatica source column ESCROW_BALANCE.
+      - name: lip_balance
+        description: Informatica source column LIP_BALANCE.
+      - name: late_charge_due
+        description: Informatica source column LATE_CHARGE_DUE.
+      - name: esc_int_rate
+        description: Informatica source column ESC_INT_RATE.
+      - name: credit_limit_amt
+        description: Informatica source column CREDIT_LIMIT_AMT.
+      - name: origin_int_rate
+        description: Informatica source column ORIGIN_INT_RATE.
+      - name: total_pi
+        description: Informatica source column TOTAL_PI.
+      - name: ytd_interest
+        description: Informatica source column YTD_INTEREST.
+      - name: ytd_late30
+        description: Informatica source column YTD_LATE30.
+      - name: ytd_late60
+        description: Informatica source column YTD_LATE60.
+      - name: ytd_late90
+        description: Informatica source column YTD_LATE90.
+      - name: ytd_late120plus
+        description: Informatica source column YTD_LATE120PLUS.
+      - name: ytd_late_charge_paid
+        description: Informatica source column YTD_LATE_CHARGE_PAID.
+      - name: def_cost_rem
+        description: Informatica source column DEF_COST_REM.
+      - name: def_cost_unearned
+        description: Informatica source column DEF_COST_UNEARNED.
+      - name: def_cost_rate
+        description: Informatica source column DEF_COST_RATE.
+      - name: def_fee_rem
+        description: Informatica source column DEF_FEE_REM.
+      - name: def_fee_unearned
+        description: Informatica source column DEF_FEE_UNEARNED.
+      - name: def_fee_rate
+        description: Informatica source column DEF_FEE_RATE.
+      - name: pi_payment
+        description: Informatica source column PI_PAYMENT.
+      - name: escr_payment
+        description: Informatica source column ESCR_PAYMENT.
+      - name: available_bal
+        description: Informatica source column AVAILABLE_BAL.
+      - name: last_disb_date
+        description: Informatica source column LAST_DISB_DATE.
+      - name: branchname
+        description: Informatica source column BRANCHNAME.
+      - name: orig_dt
+        description: Informatica source column ORIG_DT.
+      - name: nextratechange
+        description: Informatica source column NEXTRATECHANGE.
+      - name: ratechangecalpercd
+        description: Informatica source column RATECHANGECALPERCD.
+      - name: calcschedname
+        description: Informatica source column CALCSCHEDNAME.
+      - name: pmtcalperiodcd
+        description: Informatica source column PMTCALPERIODCD.
+      - name: owndesc
+        description: Informatica source column OWNDESC.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: closed_dt
+        description: Informatica source column CLOSED_DT.
+      - name: active_dt
+        description: Informatica source column ACTIVE_DT.
+      - name: calcschednbr
+        description: Informatica source column CALCSCHEDNBR.
+      - name: loan_accr_int_amt
+        description: Informatica source column LOAN_ACCR_INT_AMT.
+      - name: loan_accr_eff_dt
+        description: Informatica source column LOAN_ACCR_EFF_DT.
+      - name: dealer_rt
+        description: Informatica source column DEALER_RT.
+      - name: bank_rt
+        description: Informatica source column BANK_RT.
+      - name: esc_computation_mth_nbr
+        description: Informatica source column ESC_COMPUTATION_MTH_NBR.
+      - name: esc_cushion_mth_nbr
+        description: Informatica source column ESC_CUSHION_MTH_NBR.
+      - name: dealer_orig_bal_amt
+        description: Informatica source column DEALER_ORIG_BAL_AMT.
+      - name: dealer_cur_bal_amt
+        description: Informatica source column DEALER_CUR_BAL_AMT.
+      - name: unapplied_bal_amt
+        description: Informatica source column UNAPPLIED_BAL_AMT.
+      - name: last_analysis_dt
+        description: Informatica source column LAST_ANALYSIS_DT.
+      - name: next_analysis_dt
+        description: Informatica source column NEXT_ANALYSIS_DT.
+      - name: owner_tax_id_numeric
+        description: Informatica source column OWNER_TAX_ID_NUMERIC.
+      - name: addr_line_1_acct
+        description: Informatica source column ADDR_LINE_1_ACCT.
+      - name: addr_line_2_acct
+        description: Informatica source column ADDR_LINE_2_ACCT.
+      - name: city_acct
+        description: Informatica source column CITY_ACCT.
+      - name: state_acct
+        description: Informatica source column STATE_ACCT.
+      - name: zip_acct
+        description: Informatica source column ZIP_ACCT.
+      - name: ctrycd_acct
+        description: Informatica source column CTRYCD_ACCT.
+      - name: credit_limit_inactive_dt
+        description: Informatica source column CREDIT_LIMIT_INACTIVE_DT.
+      - name: risk_rating_cd
+        description: Informatica source column RISK_RATING_CD.
+      - name: risk_rating_desc
+        description: Informatica source column RISK_RATING_DESC.
+      - name: bal_due_pmt_typ_cd
+        description: Informatica source column BAL_DUE_PMT_TYP_CD.
+      - name: int_pmt_typ_cd
+        description: Informatica source column INT_PMT_TYP_CD.
+      - name: esc_pmt_typ_cd
+        description: Informatica source column ESC_PMT_TYP_CD.
+      - name: bal_due_pmt_pct
+        description: Informatica source column BAL_DUE_PMT_PCT.
+      - name: int_pmt_pct
+        description: Informatica source column INT_PMT_PCT.
+      - name: acct_int_esc_cycle_cd
+        description: Informatica source column ACCT_INT_ESC_CYCLE_CD.
+      - name: acct_ln_rec_gen_cycle_cd
+        description: Informatica source column ACCT_LN_REC_GEN_CYCLE_CD.
+      - name: fhlb_pledged_flg
+        description: Informatica source column FHLB_PLEDGED_FLG.
+      - name: revolving_flg
+        description: Informatica source column REVOLVING_FLG.
+      - name: rate_change_lead_days_nbr
+        description: Informatica source column RATE_CHANGE_LEAD_DAYS_NBR.
+      - name: rate_change_method_cd
+        description: Informatica source column RATE_CHANGE_METHOD_CD.
+      - name: rate_change_method_desc
+        description: Informatica source column RATE_CHANGE_METHOD_DESC.
+      - name: ytd_avgbalamt
+        description: Informatica source column YTD_AVGBALAMT.
+      - name: qtd_avgbalamt
+        description: Informatica source column QTD_AVGBALAMT.
+      - name: mtd_avgbalamt
+        description: Informatica source column MTD_AVGBALAMT.
+      - name: charge_off_dt
+        description: Informatica source column CHARGE_OFF_DT.
+      - name: non_accrual_dt
+        description: Informatica source column NON_ACCRUAL_DT.
+      - name: unapplied_bal_sl_amt
+        description: Informatica source column UNAPPLIED_BAL_SL_AMT.
+      - name: curr_bal_sl_amt
+        description: Informatica source column CURR_BAL_SL_AMT.
+      - name: escrow_bal_sl_amt
+        description: Informatica source column ESCROW_BAL_SL_AMT.
+      - name: dlr_unamort_res_bal_amt
+        description: Informatica source column DLR_UNAMORT_RES_BAL_AMT.
+      - name: chg_off_bal_amt
+        description: Informatica source column CHG_OFF_BAL_AMT.
+      - name: escrow_int_bal_amt
+        description: Informatica source column ESCROW_INT_BAL_AMT.
+      - name: dlr_note_int_bal_amt
+        description: Informatica source column DLR_NOTE_INT_BAL_AMT.
+      - name: acc_death_ins_bal_amt
+        description: Informatica source column ACC_DEATH_INS_BAL_AMT.
+      - name: acc_health_ins_bal_amt
+        description: Informatica source column ACC_HEALTH_INS_BAL_AMT.
+      - name: joint_life_ins_bal_amt
+        description: Informatica source column JOINT_LIFE_INS_BAL_AMT.
+      - name: single_life_ins_bal_amt
+        description: Informatica source column SINGLE_LIFE_INS_BAL_AMT.
+      - name: single_life_opt_ins_bal_amt
+        description: Informatica source column SINGLE_LIFE_OPT_INS_BAL_AMT.
+      - name: non_accrued_int_amt
+        description: Informatica source column NON_ACCRUED_INT_AMT.
+      - name: ndue_pymt_period_cd
+        description: Informatica source column NDUE_PYMT_PERIOD_CD.
+      - name: nint_pymt_period_cd
+        description: Informatica source column NINT_PYMT_PERIOD_CD.
+      - name: orig_dealer_rate
+        description: Informatica source column ORIG_DEALER_RATE.
+      - name: rpt1098_flg
+        description: Informatica source column RPT1098_FLG.
+      - name: call_dt
+        description: Informatica source column CALL_DT.
+      - name: date_reviewed
+        description: Informatica source column DATE_REVIEWED.
+      - name: ln_ret_ck_chg_bal_amt
+        description: Informatica source column LN_RET_CK_CHG_BAL_AMT.
+      - name: fdic_cat_desc
+        description: Informatica source column FDIC_CAT_DESC.
+      - name: purp_desc
+        description: Informatica source column PURP_DESC.
+      - name: rate_chg_rnd_meth_cd
+        description: Informatica source column RATE_CHG_RND_METH_CD.
+      - name: rate_chg_rnd_meth_desc
+        description: Informatica source column RATE_CHG_RND_METH_DESC.
+      - name: pmt_chg_rnd_meth_cd
+        description: Informatica source column PMT_CHG_RND_METH_CD.
+      - name: pmt_chg_rnd_meth_desc
+        description: Informatica source column PMT_CHG_RND_METH_DESC.
+      - name: def_cost_eff_earn_dt
+        description: Informatica source column DEF_COST_EFF_EARN_DT.
+      - name: def_fee_eff_earn_dt
+        description: Informatica source column DEF_FEE_EFF_EARN_DT.
+      - name: close_reason_cd
+        description: Informatica source column CLOSE_REASON_CD.
+      - name: close_reason_desc
+        description: Informatica source column CLOSE_REASON_DESC.
+      - name: def_payroll_cost_rt
+        description: Informatica source column DEF_PAYROLL_COST_RT.
+      - name: def_payroll_unearned
+        description: Informatica source column DEF_PAYROLL_UNEARNED.
+      - name: def_payroll_rem
+        description: Informatica source column DEF_PAYROLL_REM.
+      - name: last_advance_dt
+        description: Informatica source column LAST_ADVANCE_DT.
+      - name: last_advance_amt
+        description: Informatica source column LAST_ADVANCE_AMT.
+      - name: last_pymt_dt
+        description: Informatica source column LAST_PYMT_DT.
+      - name: last_pymt_amt
+        description: Informatica source column LAST_PYMT_AMT.
+      - name: last_int_paid_dt
+        description: Informatica source column LAST_INT_PAID_DT.
+      - name: credit_limit_effective_dt
+        description: Informatica source column CREDIT_LIMIT_EFFECTIVE_DT.
+      - name: rvw_calc_period_cd
+        description: Informatica source column RVW_CALC_PERIOD_CD.
+      - name: rvw_add_dt
+        description: Informatica source column RVW_ADD_DT.
+      - name: rvw_pers_nbr
+        description: Informatica source column RVW_PERS_NBR.
+      - name: rvw_pers_full_name
+        description: Informatica source column RVW_PERS_FULL_NAME.
+      - name: sic_cd
+        description: Informatica source column SIC_CD.
+      - name: sic_cd_desc
+        description: Informatica source column SIC_CD_DESC.
+      - name: sic_sub_cd
+        description: Informatica source column SIC_SUB_CD.
+      - name: sic_sub_cd_desc
+        description: Informatica source column SIC_SUB_CD_DESC.
+      - name: naics_industry_cd
+        description: Informatica source column NAICS_INDUSTRY_CD.
+      - name: naics_industry_desc
+        description: Informatica source column NAICS_INDUSTRY_DESC.
+      - name: naics_subgroup_cd
+        description: Informatica source column NAICS_SUBGROUP_CD.
+      - name: naics_subgroup_desc
+        description: Informatica source column NAICS_SUBGROUP_DESC.
+      - name: naics_group_cd
+        description: Informatica source column NAICS_GROUP_CD.
+      - name: naics_group_desc
+        description: Informatica source column NAICS_GROUP_DESC.
+      - name: naics_subsector_cd
+        description: Informatica source column NAICS_SUBSECTOR_CD.
+      - name: naics_subsector_desc
+        description: Informatica source column NAICS_SUBSECTOR_DESC.
+      - name: naics_sector_cd
+        description: Informatica source column NAICS_SECTOR_CD.
+      - name: naics_sector_desc
+        description: Informatica source column NAICS_SECTOR_DESC.
+      - name: creditreportcomplcondcd
+        description: Informatica source column CREDITREPORTCOMPLCONDCD.
+      - name: creditreportcomplconddesc
+        description: Informatica source column CREDITREPORTCOMPLCONDDESC.
+      - name: creditreportconsinfocd
+        description: Informatica source column CREDITREPORTCONSINFOCD.
+      - name: creditreportconsinfodesc
+        description: Informatica source column CREDITREPORTCONSINFODESC.
+      - name: credit_score_nbr
+        description: Informatica source column CREDIT_SCORE_NBR.
+      - name: credit_score_dt
+        description: Informatica source column CREDIT_SCORE_DT.
+      - name: part_tot_bal_amt
+        description: Informatica source column PART_TOT_BAL_AMT.
+      - name: part_tot_pct_sold
+        description: Informatica source column PART_TOT_PCT_SOLD.
+      - name: int_rt_inactive_dt
+        description: Informatica source column INT_RT_INACTIVE_DT.
+      - name: shadow_acctng_yn
+        description: Informatica source column SHADOW_ACCTNG_YN.
+      - name: shadow_acctng_start_dt
+        description: Informatica source column SHADOW_ACCTNG_START_DT.
+      - name: shadow_acctng_end_dt
+        description: Informatica source column SHADOW_ACCTNG_END_DT.
+      - name: coupon_bill_thru_dt
+        description: Informatica source column COUPON_BILL_THRU_DT.
+      - name: pymt_chng_lead_days_nbr
+        description: Informatica source column PYMT_CHNG_LEAD_DAYS_NBR.
+      - name: delq_rt_yn
+        description: Informatica source column DELQ_RT_YN.
+      - name: delq_pend_rt
+        description: Informatica source column DELQ_PEND_RT.
+      - name: delq_pend_rt_post_dt
+        description: Informatica source column DELQ_PEND_RT_POST_DT.
+      - name: member_agree_nbr
+        description: Informatica source column MEMBER_AGREE_NBR.
+      - name: teaser_rt_yn
+        description: Informatica source column TEASER_RT_YN.
+      - name: ntl_cr_union_agency_cat_cd
+        description: Informatica source column NTL_CR_UNION_AGENCY_CAT_CD.
+      - name: acct_desc
+        description: Informatica source column ACCT_DESC.
+      - name: addr_format_cd
+        description: Informatica source column ADDR_FORMAT_CD.
+      - name: prev_int_rt
+        description: Informatica source column PREV_INT_RT.
+      - name: fhlb_collateral_typ_cd
+        description: Informatica source column FHLB_COLLATERAL_TYP_CD.
+      - name: fhlb_collateral_typ_desc
+        description: Informatica source column FHLB_COLLATERAL_TYP_DESC.
+      - name: fhlb_collateral_class_cd
+        description: Informatica source column FHLB_COLLATERAL_CLASS_CD.
+      - name: fhlb_collateral_class_desc
+        description: Informatica source column FHLB_COLLATERAL_CLASS_DESC.
+      - name: fhlb_index_cd
+        description: Informatica source column FHLB_INDEX_CD.
+      - name: fhlb_index_desc
+        description: Informatica source column FHLB_INDEX_DESC.
+      - name: fhlb_rate_cap_cd
+        description: Informatica source column FHLB_RATE_CAP_CD.
+      - name: fhlb_rate_cap_desc
+        description: Informatica source column FHLB_RATE_CAP_DESC.
+      - name: fhlb_freq_rate_adj_cd
+        description: Informatica source column FHLB_FREQ_RATE_ADJ_CD.
+      - name: fhlb_freq_rate_adj_desc
+        description: Informatica source column FHLB_FREQ_RATE_ADJ_DESC.
+      - name: fhlb_1st_rate_adj_cd
+        description: Informatica source column FHLB_1ST_RATE_ADJ_CD.
+      - name: fhlb_1st_rate_adj_desc
+        description: Informatica source column FHLB_1ST_RATE_ADJ_DESC.
+      - name: profit_value_amt
+        description: Informatica source column PROFIT_VALUE_AMT.
+      - name: int_pd_to_prin_bal_amt
+        description: Informatica source column INT_PD_TO_PRIN_BAL_AMT.
+      - name: part_accr_int_bal_amt
+        description: Informatica source column PART_ACCR_INT_BAL_AMT.
+      - name: tot_net_rec_due_amt
+        description: Informatica source column TOT_NET_REC_DUE_AMT.
+      - name: ln_off_nbr
+        description: Informatica source column LN_OFF_NBR.
+      - name: ln_off_name
+        description: Informatica source column LN_OFF_NAME.
+      - name: orig_term
+        description: Informatica source column ORIG_TERM.
+      - name: credit_rpt_stat_cd
+        description: Informatica source column CREDIT_RPT_STAT_CD.
+      - name: credit_rpt_stat_desc
+        description: Informatica source column CREDIT_RPT_STAT_DESC.
+      - name: rpt_pts_1098_yn
+        description: Informatica source column RPT_PTS_1098_YN.
+      - name: tax_owner_home_ph_nbr
+        description: Informatica source column TAX_OWNER_HOME_PH_NBR.
+      - name: tax_owner_bus_ph_nbr
+        description: Informatica source column TAX_OWNER_BUS_PH_NBR.
+      - name: mtd_fdic_avgbalamt
+        description: Informatica source column MTD_FDIC_AVGBALAMT.
+      - name: qtd_fdic_avgbalamt
+        description: Informatica source column QTD_FDIC_AVGBALAMT.
+      - name: ytd_fdic_avgbalamt
+        description: Informatica source column YTD_FDIC_AVGBALAMT.
+      - name: anticipated_po_dt
+        description: Informatica source column ANTICIPATED_PO_DT.
+      - name: times_renewed_cnt
+        description: Informatica source column TIMES_RENEWED_CNT.
+      - name: last_renewal_dt
+        description: Informatica source column LAST_RENEWAL_DT.
+      - name: rate_index_dt
+        description: Informatica source column RATE_INDEX_DT.
+      - name: credit_rpt_comment_cd
+        description: Informatica source column CREDIT_RPT_COMMENT_CD.
+      - name: credit_rpt_comment_desc
+        description: Informatica source column CREDIT_RPT_COMMENT_DESC.
+      - name: chp_13_pln_bal_amt
+        description: Informatica source column CHP_13_PLN_BAL_AMT.
+      - name: chp_13_pln_confirm_dt
+        description: Informatica source column CHP_13_PLN_CONFIRM_DT.
+      - name: chp_13_pln_cmplte_dt
+        description: Informatica source column CHP_13_PLN_CMPLTE_DT.
+      - name: chp_13_pln_cmplte_py_ind_yn
+        description: Informatica source column CHP_13_PLN_CMPLTE_PY_IND_YN.
+      - name: chp_13_pln_pymt_amt
+        description: Informatica source column CHP_13_PLN_PYMT_AMT.
+      - name: frcl_complte_dt
+        description: Informatica source column FRCL_COMPLTE_DT.
+      - name: frcl_start_dt
+        description: Informatica source column FRCL_START_DT.
+      - name: ltd_late_charge_paid
+        description: Informatica source column LTD_LATE_CHARGE_PAID.
+      - name: ltd_times_past_due_cnt
+        description: Informatica source column LTD_TIMES_PAST_DUE_CNT.
+      - name: acct_off_nbr
+        description: Informatica source column ACCT_OFF_NBR.
+      - name: acct_off_name
+        description: Informatica source column ACCT_OFF_NAME.
+      - name: non_bank_ai_amt
+        description: Informatica source column NON_BANK_AI_AMT.
+      - name: last_renew_amt
+        description: Informatica source column LAST_RENEW_AMT.
+      - name: last_transaction_dt
+        description: Informatica source column LAST_TRANSACTION_DT.
+      - name: orig_term_in_mths
+        description: Informatica source column ORIG_TERM_IN_MTHS.
+      - name: curr_term_in_mths
+        description: Informatica source column CURR_TERM_IN_MTHS.
+      - name: prop_nbr_1
+        description: Informatica source column PROP_NBR_1.
+      - name: prop_nbr_2
+        description: Informatica source column PROP_NBR_2.
+      - name: prop_nbr_3
+        description: Informatica source column PROP_NBR_3.
+      - name: mtd_int_amt
+        description: Informatica source column MTD_INT_AMT.
+      - name: passbook_yn
+        description: Informatica source column PASSBOOK_YN.
+      - name: mail_typ_cd_desc
+        description: Informatica source column MAIL_TYP_CD_DESC.
+      - name: loan_limit_yn
+        description: Informatica source column LOAN_LIMIT_YN.
+      - name: loan_accrual_bal_amt
+        description: Informatica source column LOAN_ACCRUAL_BAL_AMT.
+      - name: dly_loan_accrual_amt
+        description: Informatica source column DLY_LOAN_ACCRUAL_AMT.
+      - name: frbr_prin_bal_amt
+        description: Informatica source column FRBR_PRIN_BAL_AMT.
+      - name: converted_dt
+        description: Informatica source column CONVERTED_DT.
+      - name: escheatment_yn
+        description: Informatica source column ESCHEATMENT_YN.
+      - name: ref_prior_acctnbr
+        description: Informatica source column REF_PRIOR_ACCTNBR.
+      - name: ref_amt
+        description: Informatica source column REF_AMT.
+      - name: escheatment_dt
+        description: Informatica source column ESCHEATMENT_DT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.
+      - name: pi_first_due_dt
+        description: Informatica source column PI_FIRST_DUE_DT.
+  - name: stg1_acctcommon_opndta
+    description: Stage 1 source model for STG1_ACCTCOMMON_OPNDTA used by wf_DIM_ACCT_CUST_ROLE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: client_nbr
+        description: Informatica source column CLIENT_NBR.
+      - name: account
+        description: Informatica source column ACCOUNT.
+      - name: major_type
+        description: Informatica source column MAJOR_TYPE.
+      - name: minor_type
+        description: Informatica source column MINOR_TYPE.
+      - name: major_description
+        description: Informatica source column MAJOR_DESCRIPTION.
+      - name: account_status
+        description: Informatica source column ACCOUNT_STATUS.
+      - name: branch
+        description: Informatica source column BRANCH.
+      - name: bank
+        description: Informatica source column BANK.
+      - name: maturity_date
+        description: Informatica source column MATURITY_DATE.
+      - name: term
+        description: Informatica source column TERM.
+      - name: contract_date
+        description: Informatica source column CONTRACT_DATE.
+      - name: org_nbr
+        description: Informatica source column ORG_NBR.
+      - name: persnbr
+        description: Informatica source column PERSNBR.
+      - name: balance
+        description: Informatica source column BALANCE.
+      - name: calctypcd
+        description: Informatica source column CALCTYPCD.
+      - name: compoundcalpercd
+        description: Informatica source column COMPOUNDCALPERCD.
+      - name: daysmethcd
+        description: Informatica source column DAYSMETHCD.
+      - name: intmethcd
+        description: Informatica source column INTMETHCD.
+      - name: intmincalcbaltypcd
+        description: Informatica source column INTMINCALCBALTYPCD.
+      - name: ratetypcd
+        description: Informatica source column RATETYPCD.
+      - name: int_base
+        description: Informatica source column INT_BASE.
+      - name: intminbalamt
+        description: Informatica source column INTMINBALAMT.
+      - name: addrformatcd
+        description: Informatica source column ADDRFORMATCD.
+      - name: mailtypcd
+        description: Informatica source column MAILTYPCD.
+      - name: mailaddrusecd
+        description: Informatica source column MAILADDRUSECD.
+      - name: curr_dt
+        description: Informatica source column CURR_DT.
+      - name: int_rate
+        description: Informatica source column INT_RATE.
+      - name: minor_description
+        description: Informatica source column MINOR_DESCRIPTION.
+      - name: wrn_ind
+        description: Informatica source column WRN_IND.
+      - name: mngmt_hold_ind
+        description: Informatica source column MNGMT_HOLD_IND.
+      - name: titleyn
+        description: Informatica source column TITLEYN.
+      - name: taxowneryn
+        description: Informatica source column TAXOWNERYN.
+      - name: nontaxowneryn
+        description: Informatica source column NONTAXOWNERYN.
+      - name: persaccount
+        description: Informatica source column PERSACCOUNT.
+      - name: owner_name
+        description: Informatica source column OWNER_NAME.
+      - name: owner_sort_name
+        description: Informatica source column OWNER_SORT_NAME.
+      - name: owner_tax_id
+        description: Informatica source column OWNER_TAX_ID.
+      - name: address
+        description: Informatica source column ADDRESS.
+      - name: address_2
+        description: Informatica source column ADDRESS_2.
+      - name: city
+        description: Informatica source column CITY.
+      - name: state
+        description: Informatica source column STATE.
+      - name: zip
+        description: Informatica source column ZIP.
+      - name: zip_suffix
+        description: Informatica source column ZIP_SUFFIX.
+      - name: ctrycd
+        description: Informatica source column CTRYCD.
+      - name: pers_nbr
+        description: Informatica source column PERS_NBR.
+      - name: date_of_birth
+        description: Informatica source column DATE_OF_BIRTH.
+      - name: date_of_death
+        description: Informatica source column DATE_OF_DEATH.
+      - name: nbrdepnd
+        description: Informatica source column NBRDEPND.
+      - name: educlevdesc
+        description: Informatica source column EDUCLEVDESC.
+      - name: incomelevlow
+        description: Informatica source column INCOMELEVLOW.
+      - name: incomelevhigh
+        description: Informatica source column INCOMELEVHIGH.
+      - name: occptndesc
+        description: Informatica source column OCCPTNDESC.
+      - name: crdesc
+        description: Informatica source column CRDESC.
+      - name: sic_code
+        description: Informatica source column SIC_CODE.
+      - name: owner_bal
+        description: Informatica source column OWNER_BAL.
+      - name: orgname
+        description: Informatica source column ORGNAME.
+      - name: originationdate
+        description: Informatica source column ORIGINATIONDATE.
+      - name: owndesc
+        description: Informatica source column OWNDESC.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: closed_dt
+        description: Informatica source column CLOSED_DT.
+      - name: active_dt
+        description: Informatica source column ACTIVE_DT.
+      - name: calcschednbr
+        description: Informatica source column CALCSCHEDNBR.
+      - name: owner_tax_id_numeric
+        description: Informatica source column OWNER_TAX_ID_NUMERIC.
+      - name: addr_line_1_acct
+        description: Informatica source column ADDR_LINE_1_ACCT.
+      - name: addr_line_2_acct
+        description: Informatica source column ADDR_LINE_2_ACCT.
+      - name: city_acct
+        description: Informatica source column CITY_ACCT.
+      - name: state_acct
+        description: Informatica source column STATE_ACCT.
+      - name: zip_acct
+        description: Informatica source column ZIP_ACCT.
+      - name: ctrycd_acct
+        description: Informatica source column CTRYCD_ACCT.
+      - name: date_last_contact
+        description: Informatica source column DATE_LAST_CONTACT.
+      - name: curr_accr_int
+        description: Informatica source column CURR_ACCR_INT.
+      - name: orig_bal_amt
+        description: Informatica source column ORIG_BAL_AMT.
+      - name: orig_person
+        description: Informatica source column ORIG_PERSON.
+      - name: ytd_int_amt
+        description: Informatica source column YTD_INT_AMT.
+      - name: rtmt_plan_nbr
+        description: Informatica source column RTMT_PLAN_NBR.
+      - name: stmt_acct_nbr
+        description: Informatica source column STMT_ACCT_NBR.
+      - name: acct_stmt_cycle_cd
+        description: Informatica source column ACCT_STMT_CYCLE_CD.
+      - name: acct_stmt_cycle_desc
+        description: Informatica source column ACCT_STMT_CYCLE_DESC.
+      - name: ach_stop_debit_yn
+        description: Informatica source column ACH_STOP_DEBIT_YN.
+      - name: ach_stop_credit_yn
+        description: Informatica source column ACH_STOP_CREDIT_YN.
+      - name: ira_wth_eff_dt
+        description: Informatica source column IRA_WTH_EFF_DT.
+      - name: ira_wth_pct
+        description: Informatica source column IRA_WTH_PCT.
+      - name: ira_bank_wth_pct
+        description: Informatica source column IRA_BANK_WTH_PCT.
+      - name: ira_min_int_wth_amt
+        description: Informatica source column IRA_MIN_INT_WTH_AMT.
+      - name: ira_wth_inactive_dt
+        description: Informatica source column IRA_WTH_INACTIVE_DT.
+      - name: rtmt_plan_type_code
+        description: Informatica source column RTMT_PLAN_TYPE_CODE.
+      - name: rtmt_plan_cat_code
+        description: Informatica source column RTMT_PLAN_CAT_CODE.
+      - name: member_agree_nbr
+        description: Informatica source column MEMBER_AGREE_NBR.
+      - name: hsa_employer_id_nbr
+        description: Informatica source column HSA_EMPLOYER_ID_NBR.
+      - name: hsa_ext_employer_id_nbr
+        description: Informatica source column HSA_EXT_EMPLOYER_ID_NBR.
+      - name: hsa_tpa_org_id_nbr
+        description: Informatica source column HSA_TPA_ORG_ID_NBR.
+      - name: hsa_ext_tpa_id_nbr
+        description: Informatica source column HSA_EXT_TPA_ID_NBR.
+      - name: hsa_rtmt_plan_acct_nbr
+        description: Informatica source column HSA_RTMT_PLAN_ACCT_NBR.
+      - name: hsa_employee_id_nbr
+        description: Informatica source column HSA_EMPLOYEE_ID_NBR.
+      - name: hsa_source_cd
+        description: Informatica source column HSA_SOURCE_CD.
+      - name: hsa_source_cd_desc
+        description: Informatica source column HSA_SOURCE_CD_DESC.
+      - name: addr_format_cd
+        description: Informatica source column ADDR_FORMAT_CD.
+      - name: addr_format_desc
+        description: Informatica source column ADDR_FORMAT_DESC.
+      - name: tax_rpt_sig_yn
+        description: Informatica source column TAX_RPT_SIG_YN.
+      - name: profit_value_amt
+        description: Informatica source column PROFIT_VALUE_AMT.
+      - name: orig_term
+        description: Informatica source column ORIG_TERM.
+      - name: state_wth_eff_dt
+        description: Informatica source column STATE_WTH_EFF_DT.
+      - name: state_wth_inactive_dt
+        description: Informatica source column STATE_WTH_INACTIVE_DT.
+      - name: state_wth_override_pct
+        description: Informatica source column STATE_WTH_OVERRIDE_PCT.
+      - name: state_wth_override_amt
+        description: Informatica source column STATE_WTH_OVERRIDE_AMT.
+      - name: state_wth_inst_pct
+        description: Informatica source column STATE_WTH_INST_PCT.
+      - name: lease_wth_eff_dt
+        description: Informatica source column LEASE_WTH_EFF_DT.
+      - name: lease_wth_inactive_dt
+        description: Informatica source column LEASE_WTH_INACTIVE_DT.
+      - name: lease_wth_override_pct
+        description: Informatica source column LEASE_WTH_OVERRIDE_PCT.
+      - name: lease_wth_override_amt
+        description: Informatica source column LEASE_WTH_OVERRIDE_AMT.
+      - name: lease_wth_inst_pct
+        description: Informatica source column LEASE_WTH_INST_PCT.
+      - name: tax_owner_home_ph_nbr
+        description: Informatica source column TAX_OWNER_HOME_PH_NBR.
+      - name: tax_owner_bus_ph_nbr
+        description: Informatica source column TAX_OWNER_BUS_PH_NBR.
+      - name: federal_wth_eff_dt
+        description: Informatica source column FEDERAL_WTH_EFF_DT.
+      - name: federal_wth_inactive_dt
+        description: Informatica source column FEDERAL_WTH_INACTIVE_DT.
+      - name: federal_wth_override_pct
+        description: Informatica source column FEDERAL_WTH_OVERRIDE_PCT.
+      - name: federal_wth_override_amt
+        description: Informatica source column FEDERAL_WTH_OVERRIDE_AMT.
+      - name: federal_wth_inst_pct
+        description: Informatica source column FEDERAL_WTH_INST_PCT.
+      - name: rate_index_dt
+        description: Informatica source column RATE_INDEX_DT.
+      - name: inherited_rtmt_yn
+        description: Informatica source column INHERITED_RTMT_YN.
+      - name: naics_industry_cd
+        description: Informatica source column NAICS_INDUSTRY_CD.
+      - name: naics_industry_desc
+        description: Informatica source column NAICS_INDUSTRY_DESC.
+      - name: naics_subgroup_cd
+        description: Informatica source column NAICS_SUBGROUP_CD.
+      - name: naics_subgroup_desc
+        description: Informatica source column NAICS_SUBGROUP_DESC.
+      - name: naics_group_cd
+        description: Informatica source column NAICS_GROUP_CD.
+      - name: naics_group_desc
+        description: Informatica source column NAICS_GROUP_DESC.
+      - name: naics_subsector_cd
+        description: Informatica source column NAICS_SUBSECTOR_CD.
+      - name: naics_subsector_desc
+        description: Informatica source column NAICS_SUBSECTOR_DESC.
+      - name: naics_sector_cd
+        description: Informatica source column NAICS_SECTOR_CD.
+      - name: naics_sector_desc
+        description: Informatica source column NAICS_SECTOR_DESC.
+      - name: sic_cd
+        description: Informatica source column SIC_CD.
+      - name: sic_cd_desc
+        description: Informatica source column SIC_CD_DESC.
+      - name: sic_sub_cd
+        description: Informatica source column SIC_SUB_CD.
+      - name: sic_sub_cd_desc
+        description: Informatica source column SIC_SUB_CD_DESC.
+      - name: mail_typ_cd_desc
+        description: Informatica source column MAIL_TYP_CD_DESC.
+      - name: rbal_prin_bal_amt
+        description: Informatica source column RBAL_PRIN_BAL_AMT.
+      - name: converted_dt
+        description: Informatica source column CONVERTED_DT.
+      - name: escheatment_yn
+        description: Informatica source column ESCHEATMENT_YN.
+      - name: escheatment_dt
+        description: Informatica source column ESCHEATMENT_DT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.
+  - name: stg1_persperstyp_opndta
+    description: Stage 1 source model for STG1_PERSPERSTYP_OPNDTA used by wf_DIM_CUSTOMER_PERSON_TYPE_XREF.
+    columns:
+      - name: etl_load_date
+        description: Informatica source column ETL_LOAD_DATE.
+      - name: as_of_date
+        description: Informatica source column AS_OF_DATE.
+      - name: persnbr
+        description: Informatica source column PERSNBR.
+      - name: effdate
+        description: Informatica source column EFFDATE.
+      - name: perstypcd
+        description: Informatica source column PERSTYPCD.
+      - name: inactivedate
+        description: Informatica source column INACTIVEDATE.
+      - name: datelastmaint
+        description: Informatica source column DATELASTMAINT.
+      - name: source_system_name
+        description: Informatica source column SOURCE_SYSTEM_NAME.

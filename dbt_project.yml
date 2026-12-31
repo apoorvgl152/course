@@ -15,6 +15,9 @@ vars:
 
 models:
   opendata:
+    staging:
+      +schema: brz
+      +materialized: view
     marts:
       opendata_dim:
         +schema: dimdw
