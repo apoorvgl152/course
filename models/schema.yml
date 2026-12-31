@@ -8,6 +8,9 @@ sources:
       - name: stg1_acctcommondeposit_opndta
       - name: stg1_acctcommonloan_opndta
       - name: stg1_acctcommon_opndta
+      - name: stg1_acctacctroleorg_opndta
+      - name: stg1_acctacctrolepers_opndta
+      - name: stg1_persperstyp_opndta
       - name: stg1_acctgroupview_opndta
       - name: stg1_acctlnrepplnoptint_opndta
       - name: stg1_acctpmthist_opndta
